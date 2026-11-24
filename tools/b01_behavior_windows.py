@@ -65,7 +65,7 @@ EXPERIMENTS = {
     "K_1_2": ("20251225_K_1_2_FCMC", "s16_bottomup_3node_uncapped_m3dfull", BORIS_K / "20251225_K_1_2_FCMC.csv"),
     "K_1_3": ("20251225_K_1_3_FCMC", "s16_bottomup_3node_uncapped_m3dfull", BORIS_K / "20251225_K_1_3_FCMC.csv"),
     "P_1_1": ("20260112_P_1_1_FCMC", "s14_bottomup_3node_reviewed_m3dfull", BORIS_P / "20260112_P_1_1_FCMC.csv"),
-    "P_1_2": ("20260113_P_1_2_FCMC", "s14_bottomup_3node_reviewed_m3dfull", BORIS_P / "20260112_P_1_2_FCMC.csv"),
+    "P_1_2": ("20260113_P_1_2_FCMC", "s14_bottomup_3node_reviewed_m3dfull", BORIS_P / "20260113_P_1_2_FCMC.csv"),
     "P_1_3": ("20260112_P_1_3_FCMC", "s14_bottomup_3node_reviewed_m3dfull", BORIS_P / "20260112_P_1_3_FCMC.csv"),
 }
 
