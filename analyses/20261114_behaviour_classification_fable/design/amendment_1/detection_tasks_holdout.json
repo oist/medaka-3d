@@ -1,0 +1,111 @@
+[
+ {
+  "id": "HOLD_J_qc",
+  "group": "qc",
+  "train": [
+   "20251225_K_1_1_FCMC",
+   "20251225_K_1_2_FCMC",
+   "20260112_P_1_1_FCMC",
+   "20260113_P_1_2_FCMC"
+  ],
+  "test": [
+   "20260109_K_2_1_FCMC"
+  ],
+  "models": [
+   "dist",
+   "state6",
+   "mlp:six"
+  ],
+  "other": "excluded"
+ },
+ {
+  "id": "HOLD_Konly_qc",
+  "group": "qc",
+  "train": [
+   "20251225_K_1_1_FCMC",
+   "20251225_K_1_2_FCMC"
+  ],
+  "test": [
+   "20260109_K_2_1_FCMC"
+  ],
+  "models": [
+   "dist",
+   "state6",
+   "mlp:six"
+  ],
+  "other": "excluded"
+ },
+ {
+  "id": "HOLD_Ponly_qc",
+  "group": "qc",
+  "train": [
+   "20260112_P_1_1_FCMC",
+   "20260113_P_1_2_FCMC"
+  ],
+  "test": [
+   "20260109_K_2_1_FCMC"
+  ],
+  "models": [
+   "dist",
+   "state6",
+   "mlp:six"
+  ],
+  "other": "excluded"
+ },
+ {
+  "id": "HOLD_J_attack",
+  "group": "attack",
+  "train": [
+   "20251225_K_1_1_FCMC",
+   "20251225_K_1_2_FCMC",
+   "20260112_P_1_1_FCMC",
+   "20260113_P_1_2_FCMC"
+  ],
+  "test": [
+   "20260109_K_2_1_FCMC"
+  ],
+  "models": [
+   "dist",
+   "state6",
+   "mlp:six",
+   "mlp:six+third+order+order_third"
+  ],
+  "other": "excluded"
+ },
+ {
+  "id": "HOLD_Konly_attack",
+  "group": "attack",
+  "train": [
+   "20251225_K_1_1_FCMC",
+   "20251225_K_1_2_FCMC"
+  ],
+  "test": [
+   "20260109_K_2_1_FCMC"
+  ],
+  "models": [
+   "dist",
+   "state6",
+   "mlp:six",
+   "mlp:six+third+order+order_third"
+  ],
+  "other": "excluded"
+ },
+ {
+  "id": "HOLD_Ponly_attack",
+  "group": "attack",
+  "train": [
+   "20260112_P_1_1_FCMC",
+   "20260113_P_1_2_FCMC"
+  ],
+  "test": [
+   "20260109_K_2_1_FCMC"
+  ],
+  "models": [
+   "dist",
+   "state6",
+   "mlp:six",
+   "mlp:six+third+order+order_third"
+  ],
+  "other": "excluded"
+ }
+]

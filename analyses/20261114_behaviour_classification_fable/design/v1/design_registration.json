@@ -1,0 +1,24 @@
+{
+  "registered_at_utc": "2026-11-14T00:29:20.524038+00:00",
+  "n_infomap_jobs": 416,
+  "n_detection_tasks": 24,
+  "n_holdout_tasks": 6,
+  "sha256": {
+    "infomap_jobs.json": "3b8f863a9376d9899e5b16ba661e14b250de35af4a60ca12642b85eeb1b84515",
+    "detection_tasks.json": "ae6bcb408bba1ca7fd31b82e252fbe910cf6f127c7e6c6c5f813677a8a58a08d",
+    "detection_tasks_holdout.json": "4674876d7e15d084a4fb9f7aee10f859225d61e7028df3416e02f42c0e37cd59",
+    "config.toml": "3b12311a3045e9e8e0c928248c59f405a3197290eec8ebef5c38f401dc1c3f82",
+    "DESIGN.md": "bb8148f5eff9756703036e657b6a47eb2f9867b479006a989b8829dfd2e33b4a",
+    "bc_common.py": "369fd5ed2a7d8378ec21c7a98fb7f3d93eddf94c59224762ffdded011cd9f850",
+    "bc_detect.py": "4bf0eed1c19af42444bad41d8ac09cf5681b7978cfcf4cc261101121ec9145fc",
+    "bc_states.py": "49437819f40b5e25e8d03c7900141d22e178f7f9ae4e173571a916209cea9df8",
+    "s00_stage_inputs.py": "e36be49d00c890efb69dd11cbf1ca036ba949ba5fb2a59e9e13fc7fcdaa7b076",
+    "s01_register_design.py": "7fcc5e01785386bb76c5c80c3dbb07eb6c9f61b8bdebcb3e617e8b5df83b0ee4",
+    "s02_build_dataset.py": "452dd6a86e9723d1b91f4475709fea35df96f99d934a56869216427b6df1f9ca",
+    "s03_infomap_jobs.py": "ad0464198b3cf0432f0e0be4cb9794ba2948edd92771d0208505e55ce49c89f5",
+    "s04_pca.py": "458078ea676dcc5baf4aca22dfdeb7a12d8c2899e91004782127eb83bffe3e57",
+    "s05_detection.py": "80a82722765bb9c6e77ddd6f712d4b9dee6377ae97d7d9c90019df0e0b616737",
+    "s06_identity_free.py": "2dcecca464f4a0d6de144cba16b51a9381d544d58a7053a9d094d9abb5df1b27"
+  },
+  "note": "Written before any test or holdout recording was scored or clustered."
+}

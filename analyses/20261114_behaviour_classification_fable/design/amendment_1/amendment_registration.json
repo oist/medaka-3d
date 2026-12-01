@@ -1,0 +1,24 @@
+{
+  "amendment": 1,
+  "of_design_version": 2,
+  "design_registered_at_utc": "2026-11-14T08:14:46.479964+00:00",
+  "amended_at_utc": "2026-11-14T09:20:37.710861+00:00",
+  "made_after_seeing_test_results_of_the_registered_design": true,
+  "rule": "frames of a pair inside a bout of a behaviour outside the three groups are excluded from fitting and evaluation; bouts of the evaluated group keep their frames",
+  "reason": "the request's evaluation rule excludes follow, chase, approach etc. from the evaluation; versions 1 and 2 treated them as background",
+  "scripts_changed_since_registration": [
+    "bc_detect.py",
+    "s05_detection.py",
+    "s06_identity_free.py",
+    "s07_cluster_behaviour.py"
+  ],
+  "sha256": {
+    "detection_tasks.json": "680159199943facf3936f89fbd6498c61418d8ac3087b2313e63827f6d61d4e3",
+    "detection_tasks_holdout.json": "979742510532005954e7bfcdb9ca52282b7990d7f40235a8aaab73f8529f5e4f",
+    "bc_detect.py": "179cb16dd9b4c2ceb7e72e98680bfda4aed3b8d2084912e995ded581e9a9d520",
+    "s05_detection.py": "564513aa214fe5261f70d6ed1b058e1dd7fce923b1fc512113d527069cba977b",
+    "s06_identity_free.py": "2f61278050f55dbb4ccc6f656bb297c7eb78f8a0e9349b6fa6bc46f6221dcb91",
+    "s07_cluster_behaviour.py": "fc082f528469ba6c120688d98bbf6df4ebfafdd983b2974727a8a64bf4ecb5ea",
+    "s12_amendment_1.py": "380c74b04986c5ecc72b918994e8c5c3db0644110617eda869ff485469e2c8fc"
+  }
+}

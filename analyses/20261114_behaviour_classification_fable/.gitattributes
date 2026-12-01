@@ -1,0 +1,2 @@
+# The registrations hash the original files, which use both LF and CRLF.
+* -text whitespace=trailing-space,space-before-tab,cr-at-eol
