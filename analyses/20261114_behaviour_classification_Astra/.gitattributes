@@ -1,0 +1,2 @@
+# Keep the original bytes used by the analysis and notebook receipt on every checkout.
+* -text whitespace=trailing-space,space-before-tab,cr-at-eol

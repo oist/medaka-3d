@@ -1,0 +1,1175 @@
+{
+  "updated_at_utc": "2026-11-14T03:35:50.394828+00:00",
+  "run_label": "Astra",
+  "phase": "complete",
+  "required_graph_fits": 178,
+  "recording_evaluations": 699,
+  "comparison_opened": true,
+  "validation": {
+    "checked_at_utc": "2026-11-14T03:26:42.977140+00:00",
+    "require_complete": true,
+    "all_passed": true,
+    "checks": [
+      {
+        "check": "frozen_scientific_config",
+        "passed": true,
+        "details": "Historical operational flags are preserved"
+      },
+      {
+        "check": "graph_Q1_FM_tau0.02",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_tau0.05",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_tau0.08",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_tau0.10",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_tau0.12",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_tau0.15",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_tau0.20",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_tau0.50",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_tau1.00",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_seed20261115",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_seed20261116",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_no_filter",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_native_clock_filtered",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift_matched_control",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle00",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle01",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle02",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle03",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle04",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle05",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle06",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle07",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle08",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle09",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle10",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle11",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle12",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle13",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle14",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle15",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle16",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle17",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shuffle18",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift00",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift01",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift02",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift03",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift04",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift05",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift06",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift07",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift08",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift09",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift10",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift11",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift12",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift13",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift14",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift15",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift16",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift17",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_FM_shift18",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_amount0.1_20261114",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_amount0.1_20261115",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_amount0.1_20261116",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_amount0.25_20261114",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_amount0.25_20261115",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_amount0.25_20261116",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_amount0.5_20261114",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_amount0.5_20261115",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_amount0.5_20261116",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_amount1.0_20261114",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_amount1.0_20261115",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_amount1.0_20261116",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_close20",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_close40",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_matched_close20",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_matched_close40",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_grid5",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_grid10",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_FM_grid20",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_tau0.02",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_tau0.05",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_tau0.08",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_tau0.10",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_tau0.12",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_tau0.15",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_tau0.20",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_tau0.50",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_tau1.00",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_seed20261115",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_seed20261116",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_no_filter",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_native_clock_filtered",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift_matched_control",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle00",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle01",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle02",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle03",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle04",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle05",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle06",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle07",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle08",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle09",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle10",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle11",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle12",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle13",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle14",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle15",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle16",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle17",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shuffle18",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift00",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift01",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift02",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift03",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift04",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift05",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift06",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift07",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift08",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift09",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift10",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift11",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift12",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift13",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift14",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift15",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift16",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift17",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q1_MM_shift18",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_amount0.1_20261114",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_amount0.1_20261115",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_amount0.1_20261116",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_amount0.25_20261114",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_amount0.25_20261115",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_amount0.25_20261116",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_amount0.5_20261114",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_amount0.5_20261115",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_amount0.5_20261116",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_amount1.0_20261114",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_amount1.0_20261115",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_amount1.0_20261116",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_close20",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_close40",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_matched_close20",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_matched_close40",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_grid5",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_grid10",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_Q3_MM_grid20",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster3_560293dcedee",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster6_560293dcedee",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster3_560293dcedee",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster6_560293dcedee",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster3_011ea6a8d3a8",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster6_011ea6a8d3a8",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster3_011ea6a8d3a8",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster6_011ea6a8d3a8",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster3_06c5eedcdab4",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster6_06c5eedcdab4",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster3_06c5eedcdab4",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster6_06c5eedcdab4",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster3_04ace2d7d759",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster6_04ace2d7d759",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster3_04ace2d7d759",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster6_04ace2d7d759",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster3_319836d56313",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster6_319836d56313",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster3_319836d56313",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster6_319836d56313",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster3_4e5eda993b2e",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster6_4e5eda993b2e",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster3_4e5eda993b2e",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster6_4e5eda993b2e",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster3_994f529dc603",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster6_994f529dc603",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster3_994f529dc603",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster6_994f529dc603",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster3_2f8906c141ca",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster6_2f8906c141ca",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster3_2f8906c141ca",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster6_2f8906c141ca",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster3_19aec243ef17",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_FM_cluster6_19aec243ef17",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster3_19aec243ef17",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "graph_detection_MM_cluster6_19aec243ef17",
+        "passed": true,
+        "details": "Seed, trial count, partition, occupancy and largest-cluster denominators reconcile"
+      },
+      {
+        "check": "required_graph_completeness",
+        "passed": true,
+        "details": {
+          "missing": [],
+          "complete_required": true
+        }
+      },
+      {
+        "check": "undefined_ap_without_positives",
+        "passed": true,
+        "details": "A recording with no usable target frames is not assigned zero AP"
+      },
+      {
+        "check": "ap_range",
+        "passed": true,
+        "details": "AP must be a probability"
+      },
+      {
+        "check": "chance_denominator",
+        "passed": true,
+        "details": "Chance is measured on identical usable frames"
+      },
+      {
+        "check": "bout_totals",
+        "passed": true,
+        "details": "Detected <= evaluable <= annotated"
+      },
+      {
+        "check": "coverage_denominator",
+        "passed": true,
+        "details": "Declared-window coverage never exceeds one"
+      },
+      {
+        "check": "fixed_test_threshold",
+        "passed": true,
+        "details": "No per-test-recording recalibration"
+      },
+      {
+        "check": "unique_bout_per_model",
+        "passed": true,
+        "details": "Male-male orderings cannot double-count an original bout"
+      },
+      {
+        "check": "bout_half_usable_rule",
+        "passed": true,
+        "details": "The denominator is usable bout frames, with no minimum duration smoothing"
+      },
+      {
+        "check": "original_bout_frame_waterfall",
+        "passed": true,
+        "details": "Every original annotated frame is reconciled"
+      },
+      {
+        "check": "null_statistic_replicates",
+        "passed": true,
+        "details": "The literal CSV value null is retained as data, not parsed as missing"
+      },
+      {
+        "check": "recording_evaluation_completeness",
+        "passed": true,
+        "details": "488 frozen-suite rows + 5 full-budget QC combined reference + 40 budget + 50 paper-processing + 116 A4 exploratory rows; no smoke or superseded wrap rows"
+      },
+      {
+        "check": "paper_first_300_seconds_excluded",
+        "passed": true,
+        "details": {
+          "finite_feature_values_before_300_seconds": {
+            "K_1_1": 0,
+            "K_1_2": 0,
+            "P_1_1": 0,
+            "P_1_2": 0,
+            "K_1_3": 0,
+            "P_1_3": 0,
+            "E_1_1": 0,
+            "E_1_2": 0,
+            "E_1_3": 0
+          }
+        }
+      },
+      {
+        "check": "every_model_bout_audited",
+        "passed": true,
+        "details": "Model-specific exclusion audit covers exactly the final evaluated bouts"
+      },
+      {
+        "check": "model_bout_frame_waterfall",
+        "passed": true,
+        "details": "Every model-specific source frame is assigned to one loss or usable support"
+      },
+      {
+        "check": "standardized_ap_identity",
+        "passed": true,
+        "details": "Standardizing to the actual prior reproduces ordinary AP"
+      },
+      {
+        "check": "pca_exact_paired_support",
+        "passed": true,
+        "details": "A9 pre/post-fill PCA uses identical original frames within every distance cutoff"
+      },
+      {
+        "check": "partition_stability_complete",
+        "passed": true,
+        "details": "Two seed comparisons and eight nonbaseline lags for each pair type"
+      },
+      {
+        "check": "partition_null_replicates",
+        "passed": true,
+        "details": "Seven partition metrics for each of four 19-replicate null comparisons"
+      },
+      {
+        "check": "q3_test_partition_summary_complete",
+        "passed": true,
+        "details": "38 fixed Q3 maps x five primary test recordings x three declared distance scopes"
+      },
+      {
+        "check": "q3_test_partition_exposure",
+        "passed": true,
+        "details": "No test refitting; mapped occupancy and cluster counts remain bounded"
+      }
+    ],
+    "jingyi_numbers_opened": false
+  },
+  "fresh_behavior_holdout_available": false,
+  "checks": {
+    "started_at_utc": "2026-11-14T03:35:41.693278+00:00",
+    "checks": {
+      "ruff": {
+        "command": [
+          "C:\\Users\\machi\\Documents\\GitHub\\medaka-3d\\.venv\\Scripts\\python.exe",
+          "-B",
+          "-m",
+          "ruff",
+          "check",
+          "--no-cache",
+          "C:\\Users\\machi\\Documents\\GitHub\\medaka-3d\\analyses\\20261114_behaviour_classification_Astra"
+        ],
+        "exit_code": 0,
+        "log": "_outputs\\checks\\final_2026-11-14T033541692955_0000\\ruff.txt",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      "ruff_format": {
+        "command": [
+          "C:\\Users\\machi\\Documents\\GitHub\\medaka-3d\\.venv\\Scripts\\python.exe",
+          "-B",
+          "-m",
+          "ruff",
+          "format",
+          "--no-cache",
+          "--check",
+          "C:\\Users\\machi\\Documents\\GitHub\\medaka-3d\\analyses\\20261114_behaviour_classification_Astra"
+        ],
+        "exit_code": 0,
+        "log": "_outputs\\checks\\final_2026-11-14T033541692955_0000\\ruff_format.txt",
+        "sha256": "71569ff9f54f638bbfa980480f05bfadc7eb0908775c997623d7184712a4e476"
+      },
+      "pytest": {
+        "command": [
+          "C:\\Users\\machi\\Documents\\GitHub\\medaka-3d\\.venv\\Scripts\\python.exe",
+          "-B",
+          "-m",
+          "pytest",
+          "-o",
+          "addopts=",
+          "-q",
+          "-ra",
+          "-p",
+          "no:cacheprovider",
+          "--basetemp",
+          "C:\\Users\\machi\\Documents\\GitHub\\medaka-3d\\analyses\\20261114_behaviour_classification_Astra\\_outputs\\checks\\final_2026-11-14T033541692955_0000\\pytest_tmp",
+          "C:\\Users\\machi\\Documents\\GitHub\\medaka-3d\\analyses\\20261114_behaviour_classification_Astra\\test_science.py",
+          "tests/test_cohort.py",
+          "tests/test_review_identity.py"
+        ],
+        "exit_code": 0,
+        "log": "_outputs\\checks\\final_2026-11-14T033541692955_0000\\pytest.txt",
+        "sha256": "f1497109ed7bb3168d0ac04ad842dec5a6f0a3096517e15d1913e0f614a74a6b"
+      },
+      "git_status": {
+        "command": [
+          "git",
+          "status",
+          "--short"
+        ],
+        "exit_code": 0,
+        "log": "_outputs\\checks\\final_2026-11-14T033541692955_0000\\git_status.txt",
+        "sha256": "bbe9e3adea94caf37254c3600a3503665d70e32ea2a85da52944a59d936d8662"
+      }
+    },
+    "full_pytest_suite_run": false,
+    "finished_at_utc": "2026-11-14T03:35:46.343210+00:00",
+    "source_sha256": {
+      "annotation_missingness.py": "d25144ca4f453c705c2768e01de3106bd984b4c4682f7e6ccb4272fce6908199",
+      "assemble_results.py": "61ea2ea6758fd1d8eeafcf160e2432077640f09e30e33b306ee20a60c8cf8ae8",
+      "audit_coverage.py": "313d8476becdfb68ade445c8462fb5593ea8e6c49803d8c7a06c59e3c1af0baa",
+      "build_results_notebook.py": "805d11929a5e4187587a5c88dc88f8312e550957e0238b1ed60cd9cf750e9e48",
+      "check_execution.py": "1e11781cc03f6ceae6bbfdfd36645d6f32ebf55cbd47064ea181bdf0b8f55db7",
+      "check_training_inputs.py": "d713288c53f2ac3514c8476d619af19fa89d6e99454e8855fdee156f926e9ae0",
+      "cluster_enrichment.py": "741d887722cb622cc13226da9c38364bb80a38685fe9018ca96ccb1e902b5f8c",
+      "compare_jingyi.py": "2df03d84a92a17752a92891fb97b315c3dc11627dea2b2634f6e5e0708052711",
+      "detection_graph_jobs.py": "9ad92dd2f383d005e6c033ee91d20030a0dce5e30ce2ae9f3f39275579c63053",
+      "detectors.py": "6a397f85d6e346db507c88898e2c799931e469295bfcea38c05b6a4ec50749d4",
+      "evaluation.py": "27396f4015afcf18ca4eeb8f3bb827baf725d7fbc73671f5810c068a82491d73",
+      "features.py": "a2f632d092aa3c4a8483bbdd29bdabf039417954f03486b81ada041c8b0f10b5",
+      "feature_support.py": "ed44d81825f75c3f6bdb7bd8a5041bbbcb00d7c23b6265483f9de295281144d2",
+      "finalize_readme.py": "2cc1740d0662a37805ef6c45d4a53dfd262f39d18adf8064b2589db3dc532e64",
+      "finish_calculations.py": "d8b1dfb1b8532acbfa9805ac6c5e12cb3aeb0b8fe804123f3bed66580f6c70ba",
+      "freeze_independent.py": "751f283ccbb6d5503efb215ff3540f435c4a6e45bfb6e54c03c0704a134b063d",
+      "geometry.py": "6b97abc6b1a50305a60351318046bb23e0fcf22759500817b437686c32ffb606",
+      "graphs.py": "15fa858b9125a23825d93205b1241292d7aa0d21598aec9aa2f1b67dccc74869",
+      "graph_jobs.py": "fa5599b0a0c6718436197f806ad81188ac4e4731cc85f982740acfde04444f45",
+      "graph_stability.py": "a51f5955f9bf8adbadbc09481942c2b75faa07821ecf6568c76d2872aba3e23a",
+      "inputs.py": "3f89d1402cfec86b0271c3b1fbc263d002ff72a34e3717c73dbd77088f61c65a",
+      "install_isolated.py": "dea2930909354d2695f34f987155f4d964f6594d57194149759c4eb42656a53d",
+      "interpretations.py": "955cac6879da8365711a8504a5c005e1f554d04f1e1ed7f04aea6d4c020c66f8",
+      "label_performance.py": "1a65693c2c772a0919d9599554bb4b85aa39e02d87f0ce071a4a4c318360b5f9",
+      "make_figures.py": "1329a3dfe9a774d02888eec7f59b5f1c0a1be1bc794d3d1d76c5ce91072ce612",
+      "metrics.py": "ee82e0f30bfae07b76516ac5ed1311dcf5b3cf49968be7f82f9ef390cd303ca8",
+      "model_bout_losses.py": "af458cac57ee1ea678a28d5433cd5ba6ece58999cc5bcaa50af3181d2d51766b",
+      "model_data.py": "1578403ca03f9044beccbcb9b670f118c0a442f1daa40a307776a473b3a01ec1",
+      "native_sampling.py": "1cff54ff228823af746885270ffed6dc03e012624af365a46637cca691ee6857",
+      "null_information.py": "802854c706c0be8ca8594327fa0f463e08327a5c4fb794b916743b4faeba4fcf",
+      "open_comparison.py": "4b67bc40c03f0b358f4252e74fcce150df4fc0d229ec2f56e3f4f266dbbba4c7",
+      "open_test_phase.py": "182ad9ea5741d9d4722934debea05586559e4800cbe9354830fd72be7c288d46",
+      "paper_detection_sensitivity.py": "06b2b11a79d02a38facc6d6b6a4464007e1bf8884a8a493dd467783c735eab61",
+      "paper_processing_audit.py": "3a87b6546cb69c8b1527b557f32f78376755298a00c98e4b1ebe7c305b78d787",
+      "pca_fixed_support.py": "e3e9e6d1df82c07901f26ba4f7feff4f21c860d46a73ee3c124ad706c2b032db",
+      "pca_ordering_diagnostic.py": "21e800524588761531a43d19889c6b035984f41d302b1c9256f74a9c79f15a02",
+      "preflight.py": "e06c13a8e7034291ee0731708d04a7997e5e95ee84212825d9ef4ac952efc73f",
+      "prepare_handoff.py": "04bfb6076f88429e7b61a6b1ec70a49aa4d69d43197ada1e12780ffc84fac1b8",
+      "prevalence_sensitivity.py": "1040529d504eef68f5e999a98084fe701d48f606425db194528a10a9524937e7",
+      "publish_final.py": "0b8011d63724c23b1c8a016ba7a299f83f873b215eff40fcd29d009a0e8c4294",
+      "publish_preflight.py": "746e224e33c1414940f3cfccfd5210e5a55017febd2b60ede32de33ab9498629",
+      "publish_results.py": "fff006774bb24fcdf5efe300e2ea45c7d13db916f849e7dda5a870a9adee7782",
+      "q3_transfer.py": "c8947c5dfb6ae6d238b53ea308a88c2700c91c24a71a570b5c5200eb9630cf81",
+      "refresh_status.py": "d8f1720d6cb00635e38d25ccc5402e1b90438e01be968e68bb864f2c025ea1d8",
+      "regimes.py": "376cb023381ac8d7935d283ba61a02ed0a1adc6b61a1b35a9e87f866a23d51d4",
+      "register_design.py": "a473a108beb0e8d5f9a7bd7d67a5668a240654078ef29c69b59b82fd89ac5e92",
+      "runtime.py": "d356aa519f20f46d0e20751fc52491fd877f7805b220a69787afd9731f6a2629",
+      "run_budget_controls.py": "84c7bb9ee4e68d8d386fa097c31fd8e70a07c1d589521885b4727cd844d8f5e7",
+      "run_checks.py": "7e517a85b9bef10b78d3dd0100d050ccebc3577f3b3ffd07a94b0cf6139e3782",
+      "run_evaluations.py": "0c49f58c503053401f6165c475a93d31d29a6f64ae9af9f736cf34d9421092bf",
+      "run_graphs.py": "3d1311c6d68dc02ce86f794f03b06597654932a4bf66bed61a60d4ce4209f26d",
+      "run_overlap_sensitivity.py": "635bac3f34eb0e26834e20a6a79155fc5ee605dcc56cf4ace09eec132bc21bf1",
+      "run_pca.py": "4a35ba8e7828cedefe80e256934c280bb811756fc1502720f133aa2449fa5db5",
+      "sensitivity_contrasts.py": "d51e3b5eeb806b687b7225e383683f90727aea7ebcf6ce43ee2cd0a0da8a1149",
+      "stage_comparison.py": "0453fcb93a2ab97d819891089dfce5fb8f77a48968d01577a0053c3901c593c4",
+      "stage_comparison_metadata.py": "3fb5465146ce4832bc6dd50658579cf296a9febf526710eb3e55d5a8ff5286d4",
+      "test_science.py": "3655df3e3271d69f25eea9250f16b9ab47b8216fe82e9d912ae35dd7b62fd80e",
+      "threshold_transfer.py": "0734b0c4cf993808a094893e2c89874849c9b8be050831d1922a62398e58b4cc",
+      "validate_results.py": "8180dbdd18baf2c5f7f05f4362b8f949eff48f693951b75fa77ace7f1e2201ef",
+      "verify_numeric_boundary.py": "4bd64494ca2fb1c83078dd2d5fca94c135e9fe30ca912616d918518313ac1d57",
+      "write_claims.py": "b2a890a69e5d5d1372585e5a97c7d263123ba708fff3e82eb12f97e92d1fa8d4",
+      "write_findings.py": "1195e13063a32c37da6ce4ac492a5d9a985a872da379f0b3fb81534d72d77a8b",
+      "write_revisions.py": "e3f7e6f3663ab5994057b7b8263dab5af46d2fc0aeb1973f2a755413b4f89b8f"
+    },
+    "notebook_sha256": "d9d02bfcd7971c4273d2007e057ca1d9a959eb7f7a90ad3d7098c885f37369d3",
+    "all_commands_succeeded": true
+  },
+  "notebook": {
+    "executed_at_utc": "2026-11-14T03:35:30.911740+00:00",
+    "draft": false,
+    "fresh_project_kernel": true,
+    "cell_count": 12,
+    "sha256": "d9d02bfcd7971c4273d2007e057ca1d9a959eb7f7a90ad3d7098c885f37369d3",
+    "status": "executed_top_to_bottom"
+  }
+}

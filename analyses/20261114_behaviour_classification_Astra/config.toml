@@ -1,0 +1,132 @@
+[analysis]
+run_label = "Astra"
+status = "awaiting_user_design_approval"
+start_date = "2026-11-14"
+timezone = "Asia/Tokyo"
+output_relative_to_work_dir = "analyses/behaviour_classification/Astra"
+local_cache = "_outputs/inputs"
+registration_version = "proposal_v1"
+allow_test_analysis = false
+allow_jingyi_comparison = false
+
+[inputs]
+manifest = "_outputs/preflight/input_manifest.json"
+inventory = "_outputs/preflight/input_inventory.csv"
+boris_commit = "4f95aef4b8d4bbf4e54d9eaecebcc7e0a787b535"
+chain = "chain-c28-c33-c30v4-c34"
+lambda_mm = 0.767
+id_adapter = "../20261108_six_recording_identity/build_references.py"
+package_match_max_mm = 1.0
+package_match_min_fraction = 0.995
+
+[splits]
+train = ["K_1_1", "K_1_2", "P_1_1", "P_1_2"]
+same_trio_test = ["K_1_3", "P_1_3"]
+new_trio_test = ["E_1_1", "E_1_2", "E_1_3"]
+leave_one_trial_out = ["K_1", "P_1", "E_1"]
+final_holdout = []
+holdout_unavailable_reason = "G_1 has no target labels; no other unused annotated chain has a complete ID-pass."
+threshold_cross_validation_unit = "trial"
+
+[time]
+primary_start_s = 300.0
+clock = "top_cam/frametimes.npy row 1 indexed by zero-based source frame"
+boris_frame_rate = 166.0
+boris_frame_rounding = "nearest integer, half up"
+boris_interval = "inclusive START and STOP source frames"
+paper_sample_hz = 100.0
+native_sampling_sensitivity = true
+reviewer_start_sensitivity = true
+review_boundary_padding_frames_sensitivity = 6
+
+[paper]
+distance_min_mm = 0.0
+distance_max_mm = 200.0
+bins_per_variable = 20
+angle_interval = "[-pi, pi)"
+lag_s = 0.1
+lag_sweep_s = [0.02, 0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.50, 1.0]
+infomap_trials = 500
+infomap_seeds = [20261114, 20261115, 20261116]
+graph_weights = "row-normalized transition probabilities"
+self_loops = true
+null_replicates = 19
+nulls = ["shuffle_states_within_recording_pair_segment", "independent_variable_circular_shifts"]
+max_head_pectoral_mm = 12.0
+max_pectoral_tail_mm = 25.0
+maximum_position_gap_fill_s = 0.05
+savgol_window_100hz_frames = 9
+savgol_order = 2
+identity_gap_fill = false
+
+[pca]
+representation = "14D pectoral-midpoint corotating coordinates in mm, covariance PCA"
+close_3d_distance_mm = [20.0, 40.0]
+node_variants = ["nodes3d", "nodes3d_filled"]
+comparisons = ["matched_complete_frames", "expanded_fill_support", "paper_filtered", "18D_redundant_representation"]
+standardize_coordinates = false
+
+[fragmentation]
+sample_fractions = [0.10, 0.25, 0.50, 1.0]
+sampling_block_s = 30.0
+sampling_seeds = [20261114, 20261115, 20261116]
+grid_bins = [5, 10, 20]
+close_3d_distance_mm = [20.0, 40.0]
+matched_transition_budget_comparison = true
+
+[state6]
+horizontal_distance_edges_mm = [0.0, 5.0, 10.0, 15.0, 20.0, 30.0, 50.0, 80.0, 120.0, 200.0, inf]
+signed_height_edges_mm = [-inf, -20.0, -5.0, 5.0, 20.0, inf]
+heading_bins_each = 8
+speed_edges_mm_s = [0.0, 10.0, 50.0, inf]
+speed_derivative_span_s = 0.024
+posterior_prior_strength_frames = 20.0
+unknown_state_score = "training prevalence"
+
+[evaluation]
+quick_circle = ["quick circle", "incomplete qc", "courtship"]
+attack = ["attack", "attempted att", "dash"]
+wrap = ["wrap"]
+narrow_quick_circle = ["quick circle"]
+narrow_attack = ["attack"]
+excluded_behavior_policy = "Exclude non-target annotated intervals; other target classes are negatives for one-vs-rest evaluation."
+target_false_intervals_per_pair_minute = 0.5
+threshold_rule = "Descending unique OOF scores; last threshold before the first false-interval-rate exceedance; never re-enter after interval merges."
+bout_detected_fraction_of_usable_frames = 0.5
+minimum_usable_bout_frames = 1
+additional_bout_coverage_sensitivity = 0.5
+score_smoothing_primary_s = 0.0
+score_smoothing_sensitivity_s = 0.1
+frame_metric = "average_precision_with_tied_scores_grouped"
+chance_metric = "target_frame_prevalence_on_identical_evaluable_frames"
+male_male_evaluation = "max directional score; one unordered pair exposure; original bout IDs counted once"
+
+[trio_temporal]
+factorial_models = ["pair", "pair_plus_third", "pair_plus_time", "pair_plus_third_plus_time"]
+classifier = "HistGradientBoostingClassifier"
+learning_rate = 0.1
+max_iter = 100
+max_leaf_nodes = 15
+min_samples_leaf = 50
+l2_regularization = 1.0
+early_stopping = false
+random_seed = 20261114
+causal_window_s = 0.1
+orbit_window_s = 0.5
+retrospective_window_each_side_s = 0.1
+orbit_requires_third_fish_for_male_male_pair = true
+
+[sensitivity]
+p12_disputed_interval_start_frame = 235246
+p12_disputed_interval_stop_frame_exclusive = 251093
+change_identity_labels = false
+training_fraction_for_generalization = [0.25, 0.50, 1.0]
+matched_training_budget_by_trial = true
+
+[proposed_isolated_dependencies]
+status = "not_installed_requires_user_approval"
+target = "_outputs/deps"
+igraph = "1.0.0"
+scikit_learn = "1.9.1"
+allow_changes_to_project_environment = false
+allow_changes_to_lockfile = false
