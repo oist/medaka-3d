@@ -1,0 +1,143 @@
+# Fixed inputs and declared settings of the independent behaviour-classification
+# re-analysis (RUN_LABEL = fable). Paths are relative to the data parent (the
+# parent of the configured raw_data_dir) unless stated otherwise.
+#
+# Input section written 2026-11-14 during the inventory. The [design] section is
+# the registered design; its registration time is recorded in README.md and in
+# design_registration.json. Changes after registration are listed in README.md,
+# "Attempts and changes", and never overwrite earlier outputs.
+
+run_label = "fable"
+output = "work/analyses/behaviour_classification/fable"
+# Local, machine-specific staging directory (outside the repository). Inputs are
+# copied here once with SHA-256 verification because the share runs at ~10 MB/s.
+local_stage = "C:/Users/machi/medaka_stage/behaviour_classification_fable"
+lambda_mm = 0.767
+labels = ["F", "M1", "M2"]
+fps_nominal = 166.0
+
+[calibration]
+dir = "calibration/fixed_refractive_192x192x186/phase1-calibration-preserve-20260802T180200JST-60e13a7746d1/calibration"
+
+[chain]
+dir_template = "work/c34_microflip/{rec}__chain-c28-c33-c30v4-c34"
+label_template = "C34-label__{rec}__lam{lam:g}.npz"
+
+[package]
+csv_template = "reconstruction_3d/{rec}/{pkg}/{pkg}_3d.csv"
+id_pass_template = "review_packages/{rec}/{pkg}/id_pass"
+manifest_template = "review_packages/{rec}/{pkg}/review_manifest.json"
+review_data_template = "review_packages/{rec}/{pkg}/review_data.npz"
+same_slot_max_mm = 1.0
+
+[boris]
+# Pinned copy: oist/medaka-mating-pipeline, branch batch-bottomup-pipeline, at
+# this commit (branch head on 2026-11-14; contains 4f95aef, the K_1_2 male fix).
+repository = "https://github.com/oist/medaka-mating-pipeline"
+branch = "batch-bottomup-pipeline"
+commit = "9ce2a46cd4a058bd737a7578fb82087c8d0b0850"
+# Extracted with `git archive <commit> archive/boris` into
+# <local_stage>/inputs/boris_branch/ (no checkout, no branch switch).
+local_dir = "inputs/boris_branch/archive/boris"
+time_to_frame = "round(Time * 166)"
+
+# role: "train" / "test" follow the split used by the earlier analysis (one
+# shared split for comparability). "holdout" is opened once, last.
+# "unsupervised_only" has trajectories and a full ID-pass but no behaviour bouts.
+# vocabulary: "v1" = Courtship / Dash / Wrap ...; "v2" = quick circle /
+# incomplete qc / attack / attempted att / wrap ...
+
+[recordings."20251225_K_1_1_FCMC"]
+package = "s16_bottomup_3node_uncapped_m3dfull"
+cache_dir = "work/c01_s16_predictions"
+boris = "20251225_K_1_1_FCMC.csv"
+vocabulary = "v1"
+role = "train"
+
+[recordings."20251225_K_1_2_FCMC"]
+package = "s16_bottomup_3node_uncapped_m3dfull"
+cache_dir = "work/c01_s16_predictions"
+boris = "20251225_K_1_2_FCMC.csv"
+vocabulary = "v1"
+role = "train"
+
+[recordings."20251225_K_1_3_FCMC"]
+package = "s16_bottomup_3node_uncapped_m3dfull"
+cache_dir = "work/c01_s16_predictions"
+boris = "20251225_K_1_3_FCMC.csv"
+vocabulary = "v1"
+role = "test"
+
+[recordings."20260112_P_1_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+boris = "p2/20260112_P_1_1_FCMC.csv"
+vocabulary = "v2"
+role = "train"
+
+[recordings."20260113_P_1_2_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+# The BORIS file and its observation id carry the set date 20260112.
+boris = "p2/20260112_P_1_2_FCMC.csv"
+vocabulary = "v2"
+role = "train"
+
+[recordings."20260112_P_1_3_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+boris = "p2/20260112_P_1_3_FCMC.csv"
+vocabulary = "v2"
+role = "test"
+
+[recordings."20251220_E_1_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+boris = "20251220_E_1_1_FCMC.csv"
+vocabulary = "v1"
+role = "test"
+
+[recordings."20251220_E_1_2_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+boris = "20251220_E_1_2_FCMC.csv"
+vocabulary = "v1"
+role = "test"
+
+[recordings."20251220_E_1_3_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+boris = "20251220_E_1_3_FCMC.csv"
+vocabulary = "v1"
+role = "test"
+
+[recordings."20251223_G_1_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+boris = "20251223_G_1_1_FCMC.csv"
+vocabulary = "none"
+role = "unsupervised_only"
+
+[recordings."20251223_G_1_2_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+boris = "20251223_G_1_2_FCMC.csv"
+vocabulary = "none"
+role = "unsupervised_only"
+
+[recordings."20251223_G_1_3_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+boris = "20251223_G_1_3_FCMC.csv"
+vocabulary = "none"
+role = "unsupervised_only"
+
+# Partial ID-pass (frames 6804-86850, 23% of the recording), full v2 annotation.
+# Same trio as K_1 (group K), recorded 15 days later. Not used by any earlier
+# behaviour analysis as far as the declared train/test lists say.
+[recordings."20260109_K_2_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+boris = "p2/20260109_K_2_1_FCMC.csv"
+vocabulary = "v2"
+role = "holdout"
