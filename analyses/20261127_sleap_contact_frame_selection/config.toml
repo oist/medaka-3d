@@ -1,0 +1,83 @@
+# Frame selection for the next round of SLEAP labels. Every setting that changes
+# which moments are selected is in this file; machine roots come from
+# configs/paths.local.toml through medaka3d.load_paths.
+[analysis]
+slug = "sleap_contact_frame_selection"
+owner = "Machiroi (supervisor); labeller: Jingyi Zou"
+question = "Which 300 moments should be labelled next so that the 3-node model improves where 3D tracking breaks?"
+
+[input]
+kind = "research"
+# Relative to the data parent (the parent of raw_data_dir).
+review_packages = "review_packages"
+benchmark_manifest = "benchmarks/sleap_hitl_v2/phase1-hitl-v2-preserve-20260802T174200JST-60e13a7746d1/final/shared_benchmark_40_hitl_v2_evaluation_manifest.csv"
+labelled_ledger = "annotations/sleap_pectoral_seed/pectoral-review-all-20260809T200125JST/pectoral_review_ledger.csv"
+# Files read from each review package.
+package_files = ["detections.npz", "review_data.npz", "trajectory_flags.npz", "review_manifest.json"]
+id_pass_files = ["id_pass/human_events.csv", "id_pass/id_pass_summary.json"]
+
+# Every recording that had a review package on 2026-11-27, with the package it is read
+# from. K_1 was inferred without an instance cap (s16); the model is the same.
+[input.recordings]
+20251220_E_1_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251220_E_1_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251220_E_1_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251223_G_1_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251223_G_1_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251223_G_1_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251225_K_1_1_FCMC = "s16_bottomup_3node_uncapped_m3dfull"
+20251225_K_1_2_FCMC = "s16_bottomup_3node_uncapped_m3dfull"
+20251225_K_1_3_FCMC = "s16_bottomup_3node_uncapped_m3dfull"
+20260106_E_2_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260106_E_2_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260106_E_2_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260109_G_2_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260109_G_2_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260109_G_2_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260109_K_2_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260109_K_2_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260109_K_2_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260109_O_1_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260109_O_1_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260112_P_1_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260112_P_1_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260113_P_1_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260118_P_2_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260118_P_2_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260118_P_2_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+
+[window]
+start_s = 300.0            # the first 300 s of every recording are excluded
+expected_fps = 166.0       # checked against each review manifest; a mismatch is an error
+scene_seconds = 0.5        # a scene is one window of this length
+expected_frames = 348600
+
+[score]
+# A recording's reviewer marks are used only if this share of it was watched.
+min_watched_pct = 99.0
+positive_kinds = ["danger", "pose_bad"]   # human_events kinds: unusable range, bad pose
+l2 = 3.0
+min_mm_clip = 60.0
+
+[selection]
+total_moments = 300
+floor_per_trial = 15
+cap_per_trial = 54             # 18% of the total
+min_per_recording = 3
+max_per_episode = 2
+episode_threshold = 0.0        # decision value; 0 is probability 0.5 under balanced weights
+episode_gap_scenes = 4         # scenes above threshold up to 2 s apart form one episode
+second_pick_min_scenes = 6     # an episode this long may give a second moment
+spacing_scenes = 4             # two moments of one recording are at least 2 s apart
+guard_frames = 166             # distance kept from benchmark frames and existing labels
+
+[holdout]
+# Moments set aside before labelling, by episode, for evaluating the retrained model.
+per_trial = 5
+seed = 20261127
+
+[package]
+batch_size = 150
+annotations_dir = "annotations/sleap_contact_seed"
+qc_moments = 24                # moments drawn as contact sheets for a visual check
+qc_seed = 1

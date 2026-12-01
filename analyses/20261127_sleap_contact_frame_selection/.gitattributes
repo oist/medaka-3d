@@ -1,0 +1,2 @@
+# Keep the selection sources and package templates byte-stable on every checkout.
+* text eol=lf
