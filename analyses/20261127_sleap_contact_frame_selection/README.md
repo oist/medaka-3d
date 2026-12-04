@@ -243,11 +243,18 @@ in the empty view is saved with its image, no seed instance is lost. The package
 README and launcher are rendered from the templates in `package_files/` (set name and
 size filled in).
 
-**What is sent.** contact1 batch 1 (150 moments, 20 of them holdout) and contact2
-batch 1 (150 moments, 30 holdout): 300 moments from all 24 trials, 250 to train on. The
-copy for the labeller is in the shared Drive folder `medaka_3D_work/SLEAP_labelling_contact/`
-with the annotator bundle and a README; its contact1 notes file holds the batch 1 rows
-only. contact1 batch 2 stays on the bucket, unsent.
+**What is placed for labelling.** contact1 batch 1 (150 moments, 20 of them holdout)
+and contact2 batch 1 (150 moments, 30 holdout): 300 moments from all 24 trials, 250 to
+train on. The copy for the labeller is in the shared Drive folder
+`medaka_3D_work/SLEAP_labelling_contact/` with the annotator bundle and a README; its
+contact1 notes file holds the batch 1 rows only. contact1 batch 2 stays on the bucket,
+unsent.
+
+**What is requested (2026-12-04).** The supervisor asked the labeller for about 150
+scenes, so the request covers contact1 batch 1 first; contact2 is in the same folder
+and is to be agreed once the time contact1 took is known. Until contact2 is labelled,
+the 15 trials of contact2 have no new labels, and the evaluation below reads them as
+trials without labels.
 
 ## Runs
 
@@ -337,8 +344,9 @@ Checks on the packages:
 
 ## Next step
 
-The supervisor sends the labeller the request (the packages are in the shared Drive
-folder). When labels come back: copy them into the `edits/` folder of each set on the
+The supervisor sends the labeller the request for contact1 (the packages are in the
+shared Drive folder) and agrees on contact2 once the time per moment is known. When
+labels come back: copy them into the `edits/` folder of each set on the
 bucket, count untouched seeds against the seed ledger, keep `undecidable` moments out
 of training, never train on `holdout_evaluation`; retrain together with the existing 543
 moments, re-run inference on the candidate scenes only, and select the next batch from
