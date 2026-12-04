@@ -1,0 +1,112 @@
+# Set contact2: 150 moments from the 41 recordings (15 trials) that had no review
+# package on 2026-11-27 and so gave no moment to contact1. Supervisor's decision on
+# 2026-12-03: send contact1 batch 1 as built, replace contact1 batch 2 with this set.
+# None of these recordings has an ID-pass, so the score is not refitted: the score of
+# the contact1 run is applied unchanged (select_contact2.py checks its SHA-256 and that
+# the scene window and the features are the same).
+[analysis]
+slug = "sleap_contact_frame_selection"
+owner = "Machiroi (supervisor); labeller: Jingyi Zou"
+question = "Which 150 moments of the 15 trials without contact1 moments should be labelled next, scored with the contact1 score?"
+
+[input]
+kind = "research"
+# Relative to the data parent (the parent of raw_data_dir).
+review_packages = "review_packages"
+benchmark_manifest = "benchmarks/sleap_hitl_v2/phase1-hitl-v2-preserve-20260802T174200JST-60e13a7746d1/final/shared_benchmark_40_hitl_v2_evaluation_manifest.csv"
+labelled_ledger = "annotations/sleap_pectoral_seed/pectoral-review-all-20260809T200125JST/pectoral_review_ledger.csv"
+package_files = ["detections.npz", "review_data.npz", "trajectory_flags.npz", "review_manifest.json"]
+id_pass_files = ["id_pass/human_events.csv", "id_pass/id_pass_summary.json"]
+
+# Every recording with a review package on 2026-12-03 that is not in config.toml
+# (the 3D chain on deigo, 2026-11-30 to 12-02). Not available: 20260109_O_1_3_FCMC
+# (chain output, no review package) and 20260115_N_2_3_FCMC (video marked corrupted).
+[input.recordings]
+20251220_D_1_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251220_D_1_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251220_D_1_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251220_F_1_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251220_F_1_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251220_F_1_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251223_B_1_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251223_C_1_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251223_C_1_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251224_I_1_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251224_I_1_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251224_I_1_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251225_L_1_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251225_L_1_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20251225_L_1_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260106_H_1_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260106_H_1_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260106_H_1_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260106_N_1_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260106_N_1_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260106_N_1_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260112_I_2_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260112_I_2_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260112_M_1_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260112_M_1_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260113_I_2_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260113_M_1_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260115_H_2_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260115_H_2_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260115_H_2_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260115_L_2_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260115_L_2_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260115_L_2_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260115_N_2_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260115_N_2_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260118_M_2_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260118_M_2_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260118_M_2_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260118_O_2_1_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260118_O_2_2_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+20260118_O_2_3_FCMC = "s14_bottomup_3node_reviewed_m3dfull"
+
+# The score this set uses, read from the contact1 selection run.
+[score_from]
+run = "selection_20261127T092714Z"
+score_model_sha256 = "0e3026eb18b68f314921b0bb7d899128a73487fb316e6608a60ecbb434858b2c"
+
+# Must equal the contact1 run's [window] and [score] (checked), so the features mean
+# the same thing as when the score was fitted.
+[window]
+start_s = 300.0
+expected_fps = 166.0
+scene_seconds = 0.5
+expected_frames = 348600
+
+[score]
+min_watched_pct = 99.0
+positive_kinds = ["danger", "pose_bad"]
+l2 = 3.0                       # not used here: the score is not refitted
+min_mm_clip = 60.0
+
+# Fixed before the run. Same rules as contact1 with numbers for 150 moments over 15
+# trials. contact1 put 45% of its moments into per-trial floors (15 x 9) and capped a
+# trial at 18%; here the floors take 60% (6 x 15), so that a trial keeps at least four
+# training moments after its two holdout moments, and the cap stays at 18%.
+[selection]
+total_moments = 150
+floor_per_trial = 6            # 90 moments; the other 60 by expected marked scenes
+cap_per_trial = 27             # 18% of the total
+min_per_recording = 3
+max_per_episode = 2
+episode_threshold = 0.0
+episode_gap_scenes = 4
+second_pick_min_scenes = 6
+spacing_scenes = 4
+guard_frames = 166
+
+[holdout]
+# contact1 batch 1 holds 20 holdout moments (1 to 3 per trial); 2 per trial here.
+per_trial = 2
+seed = 20261203
+
+[package]
+set_name = "contact2"
+batch_size = 150               # one batch
+annotations_dir = "annotations/sleap_contact_seed"
+qc_moments = 24
+qc_seed = 2

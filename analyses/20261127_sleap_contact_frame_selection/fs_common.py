@@ -23,8 +23,9 @@ VIEWS = ("top_cam", "side1_cam", "side2_cam")  # order of the view axis in the p
 SHORT = ("top", "side1", "side2")
 
 
-def load_config() -> dict:
-    return tomllib.loads((HERE / "config.toml").read_text(encoding="utf-8"))
+def load_config(name: str = "config.toml") -> dict:
+    """A configuration file of this folder: ``config.toml`` (set contact1) or another set's."""
+    return tomllib.loads((HERE / name).read_text(encoding="utf-8"))
 
 
 def data_parent() -> Path:

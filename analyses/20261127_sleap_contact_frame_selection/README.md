@@ -1,8 +1,10 @@
 # Moments to label for the next 3-node SLEAP model (contact scenes)
 
-Status: **selection run and labelling packages built 2026-11-27; labelling not started.**
-Nothing here measures a SLEAP model. The ranking test under "Method" is exploratory:
-four reviewed trials (one trio of fish each), one reviewer.
+Status: **set contact1 selected and packaged 2026-11-27; set contact2 selected and
+packaged 2026-12-03 (see [Set contact2](#set-contact2-2026-12-03)); contact1 batch 1 and
+contact2 batch 1 are the 300 moments to label; labelling not started.** Nothing here
+measures a SLEAP model. The ranking test under "Method" is exploratory: four reviewed
+trials (one trio of fish each), one reviewer.
 
 ## Question
 
@@ -16,6 +18,12 @@ Owner: Machiroi (supervisor). Labeller: Jingyi Zou. PR: not opened.
 Decisions by the supervisor on 2026-11-27: Jingyi labels; the evaluation should show
 generalisation within the dataset in hand (all groups and trials) rather than on one
 trio held out; first batch 300 moments, at most two per event.
+
+Decision by the supervisor on 2026-12-03: by then all 67 recordings (24 trials) had a
+review package, but contact1 covered only the 26 that had one on 2026-11-27. Send
+contact1 batch 1 as built and replace contact1 batch 2 with a new set of 150 moments
+from the other 41 recordings (set contact2). contact1 batch 2 is kept on the bucket and
+not sent.
 
 ## Inputs, fixed and read-only
 
@@ -165,6 +173,89 @@ measurement of the model beyond the frames chosen.
   fish in a corner or at the surface next to its reflection. This is a look at nine
   frames, not a rate.
 
+## Set contact2 (2026-12-03)
+
+**Why.** On 2026-12-03 every recording with chain output had a review package: the 26
+above and 41 more from the 3D chain run on deigo (packages written 2026-12-01 07:57 to
+2026-12-02 03:09, data version 5). contact1 had no moment from the 15 trials of those 41
+(B_1, C_1, D_1, F_1, H_1, H_2, I_1, I_2, L_1, L_2, M_1, M_2, N_1, N_2, O_2).
+`20260109_O_1_3_FCMC` (no review package) and `20260115_N_2_3_FCMC` (video marked
+corrupted) are still not available.
+
+**Method** ([select_contact2.py](select_contact2.py), [config_contact2.toml](config_contact2.toml)).
+None of the 41 recordings has an ID-pass, so the score is not refitted: the score model
+of `selection_20261127T092714Z` is read, its SHA-256 checked, and applied unchanged
+(also the reviewed base rate 1.96% used to read it as a probability). The run checks that
+the scene window, the distance clip and the 31 feature names equal the ones the score was
+fitted with. Guard, episodes, allocation, picks, holdout and batches are the functions of
+[select_moments.py](select_moments.py) with these numbers, fixed before the run: 150
+moments in one batch, 6 per trial as a floor (90), the other 60 by expected marked
+scenes, cap 27 per trial, at least 3 per recording where the trial's share allows, 2
+holdout moments per trial (seed 20261203). `select_moments.py` was split into functions
+for this; rerun on its own configuration (inputs not hashed, output to a scratch folder)
+it wrote a `candidates.csv` with the same SHA-256 as `selection_20261127T092714Z`
+(`250a4a03...`), and the same `allocation.csv` and `score_model.json`.
+
+**What the selection contains** (run `selection_contact2_20261203T104639Z`):
+
+| Trial | Moments | Holdout | Scenes the score expects marked |
+| --- | --- | --- | --- |
+| B_1 | 8 (one recording) | 2 | 81 |
+| C_1 | 8 (4, 4) | 2 | 117 |
+| D_1 | 9 (3, 3, 3) | 2 | 128 |
+| F_1 | 7 (2, 2, 3) | 2 | 61 |
+| H_1 | 15 (5, 5, 5) | 2 | 441 |
+| H_2 | 10 (3, 4, 3) | 2 | 224 |
+| I_1 | 10 (3, 3, 4) | 2 | 210 |
+| I_2 | 11 (3, 4, 4) | 2 | 237 |
+| L_1 | 9 (3, 3, 3) | 2 | 145 |
+| L_2 | 11 (3, 4, 4) | 2 | 265 |
+| M_1 | 10 (3, 4, 3) | 2 | 175 |
+| M_2 | 9 (3, 3, 3) | 2 | 133 |
+| N_1 | 12 (4, 4, 4) | 2 | 309 |
+| N_2 | 10 (5, 5) | 2 | 206 |
+| O_2 | 11 (4, 3, 4) | 2 | 235 |
+
+- 150 moments from 150 episodes, all episode peaks. Scores 3.1 to 17.3 (median 7.1).
+  The "expected marked scenes" here are the contact1 score read at the reviewed base rate
+  of four other trials; with no reviewer marks on these trials they are a ranking weight,
+  not an estimate.
+- The closest pair is under 8 mm in 94 moments and under 15 mm in 123.
+- Fewer than three detections in the top view in 64 moments, in side 1 in 108, in side 2
+  in 104; more than three in 4, 2 and 1. Five moments have exactly three detections in all
+  three views. In 55 moments the chain placed no fish in any view at that frame.
+- Six of the 24 contact sheets were looked at (B_1_1, C_1_1, F_1_2, H_1_1, I_2_2,
+  L_2_1). Five show a fish without an instance in at least one view, among them three fish
+  at the floor of H_1_1 with one instance in each side view. L_2_1 (three fish at the
+  surface next to their reflections) cannot be judged from the sheet. One of the five,
+  F_1_2, is not a contact: the closest pair of the scene is 70 mm and one fish sits
+  against a wall. This is a look at six frames, not a rate.
+
+**Package** (`contact2-20261203T104639Z`): `final/contact2_batch01_n150.pkg.slp`,
+668.4 MB, SHA-256 `c3c25dbda9d88035fdff95d70e578e794ef8af1755bb3e3bf6dca35eda48ea84`;
+450 view-frames, 123 videos, 1,005 seed instances (1,350 if every view showed three
+fish), one view-frame without a seed (`20260118_O_2_3_FCMC` frame 102797, side 2).
+`verify_annotator_save` reloads it with 450 frames and 123 videos, none collapsed.
+`gui_smoke.py` (annotator environment, sleap-io 0.7.0, offscreen): every check passes;
+all 150 moments visited with an image in every pane, cross-view matching finds 2 to 4
+fish per moment (median 3), quick and full save reload all 450 view-frames, a fish added
+in the empty view is saved with its image, no seed instance is lost. The package
+README and launcher are rendered from the templates in `package_files/` (set name and
+size filled in).
+
+**What is placed for labelling.** contact1 batch 1 (150 moments, 20 of them holdout)
+and contact2 batch 1 (150 moments, 30 holdout): 300 moments from all 24 trials, 250 to
+train on. The copy for the labeller is in the shared Drive folder
+`medaka_3D_work/SLEAP_labelling_contact/` with the annotator bundle and a README; its
+contact1 notes file holds the batch 1 rows only. contact1 batch 2 stays on the bucket,
+unsent.
+
+**What is requested (2026-12-04).** The supervisor asked the labeller for about 150
+scenes, so the request covers contact1 batch 1 first; contact2 is in the same folder
+and is to be agreed once the time contact1 took is known. Until contact2 is labelled,
+the 15 trials of contact2 have no new labels, and the evaluation below reads them as
+trials without labels.
+
 ## Runs
 
 | Step | Run | Where |
@@ -172,8 +263,11 @@ measurement of the model beyond the frames chosen.
 | Ranking test | `validation_20261127T091526Z` | `work/analyses/sleap_contact_frame_selection/` |
 | Selection | `selection_20261127T092714Z` | same; `candidates.csv` SHA-256 `250a4a03b8e52d3fe54046ec29ecbbe0bb12105725ccd4e861825b0969766f86`, 130 input files hashed in the provenance record |
 | Packages | `contact1-20261127T092714Z` | `annotations/sleap_contact_seed/` |
+| Selection contact2 | `selection_contact2_20261203T104639Z` | `work/analyses/sleap_contact_frame_selection/`; `candidates.csv` SHA-256 `3b3de3b9fc997c228b45f8655fe61bdd410d21d9f942db011fa7d9b58a5a7921`, 168 input files hashed (164 package files, the score model and its run record, the two exclusion lists) |
+| Package contact2 | `contact2-20261203T104639Z` | `annotations/sleap_contact_seed/` |
 
-All three ran at repository revision `ad610fd` with this folder uncommitted.
+The contact1 runs ran at repository revision `ad610fd` with this folder uncommitted;
+the contact2 runs at `3b65039` with the changes of this folder for contact2 uncommitted.
 
 | Package | Size | SHA-256 |
 | --- | --- | --- |
@@ -231,24 +325,32 @@ Checks on the packages:
 - Holdout moments come from the same recordings as training moments (other events of
   the same fish). They measure generalisation within these recordings, not to new fish.
 - Frame times are nominal (`frame / 166`); no timestamp file was read.
+- contact2: the score was fitted on four trials and was never tested on the 15 trials it
+  ranks here. Whether its top scenes are where a reviewer would mark these trials is
+  unknown; the contact sheets are the only check.
 
 ## Evaluation plan (proposed, not executed)
 
 1. Label-free, every trial: on fixed frames, the share of frames with a fish seen in
    fewer than two views and with fewer than three detections in two or more views,
-   compared at equal distance of the closest pair, before and after retraining. Trials
-   that contributed no labels (O_2, I, H, L, M, N, D, F, C, B once inferred) are read
-   separately from those that did.
+   compared at equal distance of the closest pair, before and after retraining. With
+   contact2 every trial contributes labels, so there is no trial without labels to read
+   separately; the holdout moments are the within-trial check.
 2. Reviewer marks: the ranges of days not used for selection, and the unusable share of
    new ID-passes.
-3. Labelled: the 45 holdout moments (never trained on, not used to choose a model), and
-   HITL-v2 as a check against regression on K_1.
+3. Labelled: the 50 holdout moments of what is sent (20 in contact1 batch 1, 30 in
+   contact2; never trained on, not used to choose a model), and HITL-v2 as a check
+   against regression on K_1.
 
 ## Next step
 
-Send the packages to the labeller (supervisor's decision; not done here), retrain on
-the returned labels together with the existing 543 moments, re-run inference on the
-candidate scenes only, and select the next batch from the scenes that remain broken.
+The supervisor sends the labeller the request for contact1 (the packages are in the
+shared Drive folder) and agrees on contact2 once the time per moment is known. When
+labels come back: copy them into the `edits/` folder of each set on the
+bucket, count untouched seeds against the seed ledger, keep `undecidable` moments out
+of training, never train on `holdout_evaluation`; retrain together with the existing 543
+moments, re-run inference on the candidate scenes only, and select the next batch from
+the scenes that remain broken.
 
 ## Commands
 
@@ -256,5 +358,7 @@ candidate scenes only, and select the next batch from the scenes that remain bro
 .venv\Scripts\python.exe analyses\20261127_sleap_contact_frame_selection\validate_ranking.py
 .venv\Scripts\python.exe analyses\20261127_sleap_contact_frame_selection\select_moments.py
 .venv\Scripts\python.exe analyses\20261127_sleap_contact_frame_selection\build_packages.py --selection <run id>
+.venv\Scripts\python.exe analyses\20261127_sleap_contact_frame_selection\select_contact2.py
+.venv\Scripts\python.exe analyses\20261127_sleap_contact_frame_selection\build_packages.py --config config_contact2.toml --selection <run id>
 <annotator bundle>\.venv\Scripts\python.exe analyses\20261127_sleap_contact_frame_selection\gui_smoke.py <annotator bundle> <package> <scratch dir>
 ```

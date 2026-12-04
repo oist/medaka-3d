@@ -3,7 +3,8 @@ REM ===================================================================
 REM  Contact-scene labelling.   Usage:  run_contact_batch.bat 1
 REM                                     run_contact_batch.bat 1 check
 REM
-REM  Takes a batch number (1 or 2). "check" prints the paths and stops.
+REM  Takes a batch number (see final\). "check" prints the paths and stops.
+REM  Batch set: __SET__
 REM  Run it from the folder that holds final\ (the share or a local copy).
 REM
 REM  Edits are written to your LOCAL disk, not the share. Send back the
@@ -22,9 +23,9 @@ set "ANNOTATOR=%USERPROFILE%\medaka_annotator_3node"
 if not "%MEDAKA_ANNOTATOR%"=="" set "ANNOTATOR=%MEDAKA_ANNOTATOR%"
 
 set "SEED="
-for %%F in ("%HERE%final\contact1_batch0%BATCH%_n*.pkg.slp") do set "SEED=%%~fF"
-set "OUTDIR=%USERPROFILE%\medaka_contact1_edits"
-set "OUT=%OUTDIR%\contact1_batch0%BATCH%_edits.pkg.slp"
+for %%F in ("%HERE%final\__SET___batch0%BATCH%_n*.pkg.slp") do set "SEED=%%~fF"
+set "OUTDIR=%USERPROFILE%\medaka___SET___edits"
+set "OUT=%OUTDIR%\__SET___batch0%BATCH%_edits.pkg.slp"
 
 echo.
 echo Contact-scene labelling, batch %BATCH%
@@ -42,7 +43,7 @@ if /i "%MODE%"=="check" goto :checked
 if not exist "%OUTDIR%" mkdir "%OUTDIR%"
 
 echo Ctrl+S       quick save  (resumed automatically next time)
-echo Ctrl+Shift+S full save   contact1_batch0%BATCH%_edits_full.pkg.slp  -- send this back
+echo Ctrl+Shift+S full save   __SET___batch0%BATCH%_edits_full.pkg.slp  -- send this back
 echo.
 
 cd /d "%ANNOTATOR%"
@@ -58,7 +59,7 @@ exit /b 0
 
 :usage
 echo.
-echo Which batch? Pass 1 or 2:
+echo Which batch? Pass its number:
 echo     run_contact_batch.bat 1
 echo.
 pause
@@ -67,7 +68,7 @@ exit /b 1
 
 :noseed
 echo ERROR: no package for batch %BATCH% under %HERE%final
-echo Valid batches are 1 and 2.
+echo The batches are the files final\__SET___batch0N_n*.pkg.slp
 pause
 endlocal
 exit /b 1

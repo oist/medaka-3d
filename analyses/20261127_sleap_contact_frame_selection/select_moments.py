@@ -14,7 +14,9 @@ A moment is one frame index of one recording, labelled in all three views.
 6. Set a fixed number of moments per trial aside for evaluation, by episode.
 
 The table is written under ``work_dir/analyses/<slug>/<run id>/`` with a provenance
-record that carries the SHA-256 of every input file.
+record that carries the SHA-256 of every input file. This is set ``contact1``
+(``config.toml``); ``select_contact2.py`` applies the score fitted here, unchanged, to
+recordings without reviewer marks.
 
     .venv\\Scripts\\python.exe analyses/20261127_sleap_contact_frame_selection/select_moments.py
 """
@@ -26,6 +28,7 @@ import csv
 import json
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
+from pathlib import Path
 
 import fs_common as fs
 import numpy as np
@@ -173,37 +176,27 @@ def pick_in_recording(
     return taken
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument(
-        "--skip-hash",
-        action="store_true",
-        help="Do not hash the inputs. For a trial run only; the record says so.",
-    )
-    args = parser.parse_args()
-
-    cfg = fs.load_config()
-    sel = cfg["selection"]
+def load_recordings(cfg: dict) -> dict[str, dict]:
+    """Signals and scene features of every configured recording, in configuration order."""
     recordings = {}
     for experiment in cfg["input"]["recordings"]:
         rec = fs.load_recording(cfg, experiment)
-        X, y, names, start, size = fs.scene_table(cfg, rec)
+        X, y, _names, start, size = fs.scene_table(cfg, rec)
         recordings[experiment] = {"rec": rec, "X": X, "y": y, "start": start, "size": size}
         print(
             f"loaded {experiment}  reviewed={rec.reviewed}  scenes={len(y)}  at mark={int(y.sum())}"
         )
+    return recordings
 
-    reviewed = [d for d in recordings.values() if d["rec"].reviewed]
-    scaler = fs.Scaler().fit(np.vstack([d["X"] for d in reviewed]))
-    model = fs.Logistic(cfg["score"]["l2"]).fit(
-        scaler.transform(np.vstack([d["X"] for d in reviewed])),
-        np.concatenate([d["y"] for d in reviewed]),
-    )
 
+def score_and_allocate(
+    cfg: dict, recordings: dict[str, dict], scaler: fs.Scaler, model: fs.Logistic, base_rate: float
+) -> tuple[dict[str, int], dict[str, str], dict[str, int]]:
+    """Score, guard and episodes per recording; returns (quota, trial of, excluded counts)."""
+    sel = cfg["selection"]
     excluded, excluded_counts = read_excluded(cfg)
     trial_of = {e: d["rec"].trial for e, d in recordings.items()}
     # The fit weights both classes equally; undo that to read the score as a probability.
-    base_rate = float(np.concatenate([d["y"] for d in reviewed]).mean())
     prior_shift = float(np.log((1 - base_rate) / base_rate))
     for experiment, d in recordings.items():
         d["score"] = model.decision_function(scaler.transform(d["X"]))
@@ -216,7 +209,13 @@ def main() -> None:
         probability = 1 / (1 + np.exp(-(d["score"] - prior_shift)))
         d["expected_marked_scenes"] = float(probability[~d["blocked"]].sum())
     quota = allocate(cfg, {e: d["expected_marked_scenes"] for e, d in recordings.items()}, trial_of)
+    return quota, trial_of, excluded_counts
 
+
+def pick_rows(
+    cfg: dict, recordings: dict[str, dict], quota: dict[str, int]
+) -> tuple[list[dict], list[dict]]:
+    """The chosen moments (one row each) and the allocation table."""
     rows, allocation = [], []
     for experiment, d in recordings.items():
         rec, start, size = d["rec"], d["start"], d["size"]
@@ -279,8 +278,11 @@ def main() -> None:
                 },
             }
         )
+    return rows, allocation
 
-    # Evaluation holdout: whole episodes, the same number of moments per trial.
+
+def finish_rows(cfg: dict, rows: list[dict], trial_of: dict[str, str]) -> list[str]:
+    """Holdout by whole episode, batches, moment ids; sorts ``rows`` and returns the columns."""
     rng = np.random.default_rng(cfg["holdout"]["seed"])
     held: set[str] = set()
     for trial in sorted(set(trial_of.values())):
@@ -296,20 +298,99 @@ def main() -> None:
 
     rows.sort(key=lambda r: (r["experiment"], r["frame"]))
     n_batches = -(-len(rows) // cfg["package"]["batch_size"])
+    set_name = cfg["package"]["set_name"]
     for i, r in enumerate(rows):
         r["planned_use"] = "holdout_evaluation" if r["episode_id"] in held else "train"
         r["batch"] = i % n_batches + 1
-        r["moment_id"] = f"contact1_{i + 1:04d}"
+        r["moment_id"] = f"{set_name}_{i + 1:04d}"
     order = Counter()
     for r in rows:
         order[r["batch"]] += 1
         r["order_in_batch"] = order[r["batch"]]
-    fields = ["moment_id", "batch", "order_in_batch", "planned_use"] + [
+    return ["moment_id", "batch", "order_in_batch", "planned_use"] + [
         k for k in rows[0] if k not in ("moment_id", "batch", "order_in_batch", "planned_use")
     ]
 
+
+def output_dir(cfg: dict, run_id: str, out_root: Path | None) -> Path:
+    root = out_root or load_paths().work_dir / "analyses" / cfg["analysis"]["slug"]
+    return root / run_id
+
+
+def write_run(
+    record,
+    out_dir: Path,
+    cfg: dict,
+    recordings: dict[str, dict],
+    rows: list[dict],
+    fields: list[str],
+    allocation: list[dict],
+    score_model: dict,
+    skip_hash: bool,
+) -> dict:
+    """Hash the inputs into ``record`` and write the tables; returns the summary."""
+    for key in ("benchmark_manifest", "labelled_ledger"):
+        path = fs.data_parent() / cfg["input"][key]
+        record.input(key, path, sha256=fs.sha256(path))
+    for experiment, d in recordings.items():
+        names = list(cfg["input"]["package_files"])
+        names += cfg["input"]["id_pass_files"] if d["rec"].reviewed else []
+        for name in names:
+            path = d["rec"].package / name
+            digest = None if skip_hash else fs.sha256(path)
+            record.input(f"{experiment}/{name}", path, sha256=digest)
+        print(f"recorded inputs of {experiment}")
+
+    table = out_dir / "candidates.csv"
+    with open(table, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+    record.output("candidates", table, sha256=fs.sha256(table))
+    alloc = out_dir / "allocation.csv"
+    with open(alloc, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(allocation[0]))
+        writer.writeheader()
+        writer.writerows(allocation)
+    record.output("allocation", alloc)
+    model_path = out_dir / "score_model.json"
+    model_path.write_text(json.dumps(score_model, indent=1), encoding="utf-8")
+    record.output("score_model", model_path)
+    summary = summarise(rows, allocation)
+    record.param("summary", summary)
+    return summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument(
+        "--skip-hash",
+        action="store_true",
+        help="Do not hash the inputs. For a trial run only; the record says so.",
+    )
+    parser.add_argument(
+        "--out-root",
+        type=Path,
+        default=None,
+        help="Write the run here instead of work_dir/analyses/<slug> (trial runs only).",
+    )
+    args = parser.parse_args()
+
+    cfg = fs.load_config()
+    recordings = load_recordings(cfg)
+    reviewed = [d for d in recordings.values() if d["rec"].reviewed]
+    scaler = fs.Scaler().fit(np.vstack([d["X"] for d in reviewed]))
+    model = fs.Logistic(cfg["score"]["l2"]).fit(
+        scaler.transform(np.vstack([d["X"] for d in reviewed])),
+        np.concatenate([d["y"] for d in reviewed]),
+    )
+    base_rate = float(np.concatenate([d["y"] for d in reviewed]).mean())
+    quota, trial_of, excluded_counts = score_and_allocate(cfg, recordings, scaler, model, base_rate)
+    rows, allocation = pick_rows(cfg, recordings, quota)
+    fields = finish_rows(cfg, rows, trial_of)
+
     run_id = f"selection_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
-    out_dir = load_paths().work_dir / "analyses" / cfg["analysis"]["slug"] / run_id
+    out_dir = output_dir(cfg, run_id, args.out_root)
     with provenance("select_moments", out_dir) as record:
         record.params_from(args)
         record.param("run_id", run_id)
@@ -320,49 +401,17 @@ def main() -> None:
         )
         record.param("excluded_frames", excluded_counts)
         record.param("reviewed_base_rate", base_rate)
-        for key in ("benchmark_manifest", "labelled_ledger"):
-            path = fs.data_parent() / cfg["input"][key]
-            record.input(key, path, sha256=fs.sha256(path))
-        for experiment, d in recordings.items():
-            names = list(cfg["input"]["package_files"])
-            names += cfg["input"]["id_pass_files"] if d["rec"].reviewed else []
-            for name in names:
-                path = d["rec"].package / name
-                record.input(
-                    f"{experiment}/{name}", path, sha256=None if args.skip_hash else fs.sha256(path)
-                )
-            print(f"recorded inputs of {experiment}")
-
-        table = out_dir / "candidates.csv"
-        with open(table, "w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=fields)
-            writer.writeheader()
-            writer.writerows(rows)
-        record.output("candidates", table, sha256=fs.sha256(table))
-        alloc = out_dir / "allocation.csv"
-        with open(alloc, "w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=list(allocation[0]))
-            writer.writeheader()
-            writer.writerows(allocation)
-        record.output("allocation", alloc)
-        model_path = out_dir / "score_model.json"
-        model_path.write_text(
-            json.dumps(
-                {
-                    "features": names_of(recordings),
-                    "mean": scaler.mean.tolist(),
-                    "std": scaler.std.tolist(),
-                    "coef": model.coef_.tolist(),
-                    "intercept": model.intercept_,
-                    "fitted_on": sorted(e for e, d in recordings.items() if d["rec"].reviewed),
-                },
-                indent=1,
-            ),
-            encoding="utf-8",
+        score_model = {
+            "features": names_of(recordings),
+            "mean": scaler.mean.tolist(),
+            "std": scaler.std.tolist(),
+            "coef": model.coef_.tolist(),
+            "intercept": model.intercept_,
+            "fitted_on": sorted(e for e, d in recordings.items() if d["rec"].reviewed),
+        }
+        summary = write_run(
+            record, out_dir, cfg, recordings, rows, fields, allocation, score_model, args.skip_hash
         )
-        record.output("score_model", model_path)
-        summary = summarise(rows, allocation)
-        record.param("summary", summary)
 
     print(f"\nwrote {out_dir}")
     print(json.dumps(summary, indent=1))
