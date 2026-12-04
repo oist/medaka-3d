@@ -77,6 +77,7 @@ per_trial = 5
 seed = 20261127
 
 [package]
+set_name = "contact1"          # prefix of moment ids, package files and the package folder
 batch_size = 150
 annotations_dir = "annotations/sleap_contact_seed"
 qc_moments = 24                # moments drawn as contact sheets for a visual check

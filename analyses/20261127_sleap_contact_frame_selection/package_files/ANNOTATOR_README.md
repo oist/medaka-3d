@@ -1,20 +1,19 @@
-# Contact-scene labelling, batch set `contact1`
+# Contact-scene labelling, batch set `__SET__`
 
-300 moments from 26 recordings (9 trials), chosen where the current 3-node model and
+__SUMMARY__, chosen where the current 3-node model and
 the 3D tracking break down: fish in contact or hiding each other, fish in a corner or
 at the water surface, duplicated or missing detections. A *moment* is one instant seen
 by the three cameras. The labels train the next SLEAP model.
 
 ```text
-final/contact1_batch01_n150.pkg.slp    150 moments, frames embedded
-final/contact1_batch02_n150.pkg.slp    150 moments, frames embedded
-final/contact1_label_notes.csv         one row per moment, for cases you cannot decide
+final/__SET___batch0N_n150.pkg.slp     one package per batch, frames embedded
+final/__SET___label_notes.csv          one row per moment, for cases you cannot decide
 edits/                                 put the finished packages here
 qc/                                    a few moments drawn with the model's detections
 ```
 
-Both batches contain moments of every recording, so one finished batch is already
-useful. Do batch 1 first.
+When a set has more than one batch, every batch contains moments of every recording,
+so one finished batch is already useful. Do batch 1 first.
 
 ## Start
 
@@ -31,10 +30,10 @@ useful. Do batch 1 first.
 
    The annotator is looked up in `%USERPROFILE%\medaka_annotator_3node`; set the
    environment variable `MEDAKA_ANNOTATOR` if it is somewhere else. Edits are written to
-   `%USERPROFILE%\medaka_contact1_edits\` on the local disk.
+   `%USERPROFILE%\medaka___SET___edits\` on the local disk.
 
 `Ctrl+S` is a quick save and is what the annotator resumes from next time. Save often.
-`Ctrl+Shift+S` writes `contact1_batch0N_edits_full.pkg.slp`: **that is the file to send
+`Ctrl+Shift+S` writes `__SET___batch0N_edits_full.pkg.slp`: **that is the file to send
 back** (copy it into `edits/`). Hotkeys are listed in the annotator's README.
 
 ## What you see
@@ -53,7 +52,7 @@ Work through all three views of a moment before moving on.
    mouth, then tail, then drag the pectoral into place). `F` matches fish across views
    and proposes positions in a view from the other two. When two or more fish are still
    missing in a view, the annotator asks which fish the new instance is; pick the ID
-   that the same animal has in the other views. Four view-frames arrive with no
+   that the same animal has in the other views. A few view-frames arrive with no
    instance at all; a view left that way is not written to the saved file.
 2. **Delete instances that are not a fish**: duplicates on the same animal, reflections
    at the walls, the surface or the floor (Ctrl + right-click, delete instance).
@@ -65,7 +64,7 @@ Work through all three views of a moment before moving on.
    click. Do not leave it at a guessed position marked visible.
 5. **If you cannot decide** which fish is which, or where a fish is, even with the three
    views: leave your best attempt, set `undecidable` to `1` for that moment in
-   `contact1_label_notes.csv` and write one line about why. Those moments are kept
+   `__SET___label_notes.csv` and write one line about why. Those moments are kept
    out of training rather than guessed.
 
 Please also fill `reviewer` and `date` in the notes file for the batch, and send the

@@ -7,10 +7,11 @@ current model's detections as editable seed instances. The seeds are what the mo
 got wrong in these scenes, so every instance has to be checked, corrected, added or
 deleted by the labeller; an untouched seed is not a label.
 
-Written under ``<data parent>/annotations/sleap_contact_seed/<name>/``:
+Written under ``<data parent>/annotations/sleap_contact_seed/<set>-<run stamp>/``, where
+``<set>`` is ``[package] set_name`` of the configuration (``contact1``, ``contact2``):
 
-    final/contact1_batchNN_nMMM.pkg.slp     packages to label
-    final/contact1_seed_ledger.csv          every seed instance as written
+    final/<set>_batchNN_nMMM.pkg.slp        packages to label
+    final/<set>_seed_ledger.csv             every seed instance as written
     final/candidates.csv                    the selection table (copy, with its SHA-256)
     qc/*.png                                contact sheets of a sample, seeds drawn
     edits/                                  where the labelled packages come back
@@ -21,6 +22,8 @@ Run from the repository root with the project interpreter, contact sheets first:
         --selection <run id> --qc-only --qc-dir <local folder>
     python analyses/20261127_sleap_contact_frame_selection/build_packages.py
         --selection <run id>
+
+Add ``--config config_contact2.toml`` for set contact2.
 """
 
 from __future__ import annotations
@@ -54,7 +57,13 @@ COLOURS = ("#ff5050", "#40d0ff", "#ffd040", "#70ff70", "#ff80ff", "#ffffff")
 def read_candidates(cfg: dict, run_id: str) -> tuple[list[dict], Path, str]:
     run_dir = load_paths().work_dir / "analyses" / cfg["analysis"]["slug"] / run_id
     table = run_dir / "candidates.csv"
-    record = json.loads((run_dir / "select_moments.provenance.json").read_text(encoding="utf-8"))
+    records = sorted(run_dir.glob("select_*.provenance.json"))
+    if len(records) != 1:
+        raise SystemExit(f"{run_dir}: expected one selection record, found {records}")
+    record = json.loads(records[0].read_text(encoding="utf-8"))
+    selected_as = record["params"]["config"]["package"].get("set_name", "contact1")
+    if selected_as != cfg["package"]["set_name"]:
+        raise SystemExit(f"{run_id} is set {selected_as}, not {cfg['package']['set_name']}")
     if record["status"] != "ok":
         raise SystemExit(f"selection run {run_id} did not finish: {record['status']}")
     digest = fs.sha256(table)
@@ -97,6 +106,16 @@ class Seeds:
                 )
             out[view] = rows
         return out
+
+
+def describe_set(rows: list[dict]) -> str:
+    """The size of a set in one phrase, for the annotator's README."""
+    batches = sorted({r["batch"] for r in rows})
+    return (
+        f"{len(rows)} moments from {len({r['experiment'] for r in rows})} recordings "
+        f"({len({r['trial'] for r in rows})} trials) in {len(batches)} "
+        f"batch{'es' if len(batches) > 1 else ''}"
+    )
 
 
 def contact_sheet(path: Path, moment: dict, images: dict, seeds: dict) -> None:
@@ -142,9 +161,15 @@ def main() -> None:
         "--qc-only", action="store_true", help="Write only the contact sheets, to a local folder."
     )
     parser.add_argument("--qc-dir", type=Path, default=None, help="Folder for --qc-only output.")
+    parser.add_argument(
+        "--config",
+        default="config.toml",
+        help="Configuration file of this folder that selected the run (one per set).",
+    )
     args = parser.parse_args()
 
-    cfg = fs.load_config()
+    cfg = fs.load_config(args.config)
+    set_name = cfg["package"]["set_name"]
     paths = load_paths()
     rows, table, digest = read_candidates(cfg, args.selection)
     seeds = Seeds(cfg)
@@ -189,7 +214,7 @@ def main() -> None:
             print(f"sheet {moment['moment_id']} {moment['experiment']} {moment['frame']}")
         return
 
-    name = "contact1-" + args.selection.removeprefix("selection_")
+    name = f"{set_name}-" + args.selection.rsplit("_", 1)[-1]
     out_dir = fs.data_parent() / cfg["package"]["annotations_dir"] / name
     final_dir = out_dir / "final"
     if final_dir.exists():
@@ -250,7 +275,7 @@ def main() -> None:
             labels = sio.Labels(
                 skeletons=[skeleton], videos=list(used.values()), labeled_frames=frames
             )
-            package = final_dir / f"contact1_batch{batch:02d}_n{len(moments)}.pkg.slp"
+            package = final_dir / f"{set_name}_batch{batch:02d}_n{len(moments)}.pkg.slp"
             print(
                 f"batch {batch}: {len(moments)} moments, {len(frames)} view-frames, "
                 f"{len(used)} videos -> {package.name}"
@@ -274,7 +299,7 @@ def main() -> None:
                 }
             )
 
-        ledger_path = final_dir / "contact1_seed_ledger.csv"
+        ledger_path = final_dir / f"{set_name}_seed_ledger.csv"
         fields = ["moment_id", "batch", "experiment", "view", "frame_idx", "instance"] + [
             f"{n}_{a}" for n in NODE_ORDER for a in ("x", "y")
         ]
@@ -285,7 +310,7 @@ def main() -> None:
         record.output("seed_ledger", ledger_path, sha256=fs.sha256(ledger_path))
         shutil.copyfile(table, final_dir / "candidates.csv")
         record.output("candidates_copy", final_dir / "candidates.csv", sha256=digest)
-        notes_path = final_dir / "contact1_label_notes.csv"
+        notes_path = final_dir / f"{set_name}_label_notes.csv"
         with open(notes_path, "w", newline="", encoding="utf-8") as handle:
             writer = csv.writer(handle)
             writer.writerow(
@@ -319,12 +344,16 @@ def main() -> None:
                 )
         record.output("label_notes_template", notes_path)
         readme = (fs.HERE / "package_files" / "ANNOTATOR_README.md").read_text(encoding="utf-8")
+        readme = readme.replace("__SET__", set_name).replace("__SUMMARY__", describe_set(rows))
         (out_dir / "ANNOTATOR_README.md").write_text(readme, encoding="utf-8", newline="\n")
         record.output("ANNOTATOR_README.md", out_dir / "ANNOTATOR_README.md")
         # cmd.exe mis-parses labels and blocks in a batch file with LF endings or
         # non-ASCII text, so the launcher is written as ASCII with CRLF whatever Git did.
         launcher = (
-            (fs.HERE / "package_files" / "run_contact_batch.bat").read_bytes().decode("ascii")
+            (fs.HERE / "package_files" / "run_contact_batch.bat")
+            .read_bytes()
+            .decode("ascii")
+            .replace("__SET__", set_name)
         )
         (out_dir / "run_contact_batch.bat").write_bytes(
             "\r\n".join(launcher.splitlines()).encode("ascii") + b"\r\n"
