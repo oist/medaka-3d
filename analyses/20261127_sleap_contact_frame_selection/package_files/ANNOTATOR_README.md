@@ -49,10 +49,15 @@ Work through all three views of a moment before moving on.
 
 1. **Every fish gets exactly one instance in every view** (mouth, pectoral, tail), as in
    the existing labels: three instances per view. Add the missing ones with `I` (click
-   mouth, then tail, then drag the pectoral into place). `F` matches fish across views
-   and proposes positions in a view from the other two. When two or more fish are still
-   missing in a view, the annotator asks which fish the new instance is; pick the ID
-   that the same animal has in the other views. A few view-frames arrive with no
+   mouth, then tail, then drag the pectoral into place). `F` pairs the fish across
+   the three views and proposes the points a fish lacks in one view from the other two;
+   it never deletes an instance, and `Ctrl+Z` undoes it. If the annotator asks which
+   fish a new instance is, any choice is fine: press `F` afterwards. When `F` says
+   **CHECK THE IDs**, two pairings fit almost equally well: look at the colours in all
+   three views, and if one view is wrong, Ctrl + right-click a point there and choose
+   **Swap ID in this view only**. The saved file keeps each view's instances but not
+   which fish they are, so the IDs matter only while you work (for `F` and the coloured
+   error rings); an ID left wrong in a finished moment does not change what is saved. A few view-frames arrive with no
    instance at all; a view left that way is not written to the saved file.
 2. **Delete instances that are not a fish**: duplicates on the same animal, reflections
    at the walls, the surface or the floor (Ctrl + right-click, delete instance).

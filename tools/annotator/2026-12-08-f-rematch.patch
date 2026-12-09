@@ -1,0 +1,1490 @@
+diff --git a/README.md b/README.md
+index 06d3b86236696be16c5066bd9587eda46bda4576..441d723a73dbf136f3287d36b5f313eccf6c32e7 100644
+--- a/README.md
++++ b/README.md
+@@ -111,10 +111,11 @@ tail stays hollow, and the tail→mouth orientation arrow is unchanged.
+ | Drag empty area | pan (the active view leads, the others follow) |
+ | Click (no drag) | re-centre all 3 views on the click via calibration |
+ | `I` | Add-instance mode: click mouth, then tail. The pectoral is seeded at t = 0.30 and must be dragged |
+-| `F` | re-match all fish across views via calibration; predict missing views |
++| `F` | pair every instance across the three views (calibration, all nodes); propose the points a fish lacks in one view. Never deletes; says **CHECK THE IDs** when two pairings fit almost equally |
++| `Ctrl+Z` | undo the last edit on this moment (F, swaps, deletes, adds, drags, hidden/visible) |
+ | Drag a keypoint | move it; release to commit |
+ | Right-click a keypoint | toggle hidden ↔ visible |
+-| Ctrl + right-click | menu: Swap ID, **Place \<missing node\> here**, delete keypoint / instance / fish |
++| Ctrl + right-click | menu: **Swap ID in this view only**, Swap ID across all views, **Place \<missing node\> here**, delete keypoint / instance / fish |
+ | `Esc` | cancel a pending instance or placement |
+ | `Ctrl+S` | quick save |
+ | `Ctrl+Shift+S` | full save (embedded frames) — send this one back |
+@@ -123,7 +124,51 @@ tail stays hollow, and the tail→mouth orientation arrow is unchanged.
+ 
+ `run_tests.bat` re-runs 54 checks: 24 on the data model, 24 driving the real
+ window offscreen (drag, hide, place a missing node, add an instance, swap IDs,
+-both delete scopes, save and reload), and 6 on zoom and pan geometry.
++both delete scopes, save and reload), and 6 on zoom and pan geometry; plus 35
++on F, the per-view swap and Ctrl+Z (`tests/test_f_rematch.py`, synthetic fish
++projected through the real calibration) and the quick-save safety checks.
++
++## Fixed 2026-12-08: F deleted instances and mis-paired close fish
++
++Reported by the labeller on contact1 batch 1, moments 6 and 7. Three problems,
++all reproduced on that file before the fix:
++
++- **F deleted instances.** F took the most recently edited view as an anchor
++  and paired each other view to it on its own, scoring a pair by projecting the
++  mouth-tail midpoint into the third view. A fish at the water surface
++  triangulates a few mm above it (z ≈ 191–196 mm against a 186 mm water line),
++  where the top camera cannot project; the pair was scored "no match", the
++  Hungarian solver assigned it anyway, and the instance was skipped. Moment 6
++  lost 2–4 of its 9 instances and moment 7 lost 2–4, depending on the anchor.
++  Fish absent from the anchor view were dropped as well.
++- **Close fish were paired by whichever view was edited last.** On moment 8
++  (three fish in contact) the result changed with the anchor.
++- **A single view could not be corrected**: Swap ID always swapped all three
++  views.
++
++Now F matches all three views jointly. Each candidate fish is scored with the
++calibration's hypothesis score (mean squared distance from the triangulated
++point to each observed water ray, mm², summed over mouth, pectoral and tail),
++which needs no projection. Every instance lands in exactly one fish, and F
++refuses rather than change the number of instances in a view. It keeps the
++current pairing unless another fits better by more than 10 mm², so a pairing
++fixed by hand survives a later F. When every fish has all three views and
++another pairing fits within 30 mm², F says **CHECK THE IDs**. When a proposed
++point would fall above the surface for a camera, it is moved just inside the
++water first.
++
++Ctrl + right-click offers **Swap ID in this view only** (or a new ID for that
++instance), and `Ctrl+Z` undoes the last edit on the moment.
++
++Measured on the contact packages: across all 449 moments of contact1 batch 1,
++contact2 batch 1 and the labeller's returned file, F lost no instance and
++took a median 22 ms (max 62 ms). On the labeller's 8 finished moments the
++labels fit at a median of 0.6 mm² per node (72 node triplets, max 5.6); 2 of
++them are flagged CHECK THE IDs (gaps of 5 and 7 mm² to the next pairing).
++
++The saved file stores each view's instances, not which fish they are, so the
++IDs only link the views inside a session. Full record:
++`medaka-3d/docs/decisions/2026-12-08-annotator-f-rematch.md`.
+ 
+ ## Fixed 2026-08-04: mouse-wheel zoom ignored the pointer
+ 
+@@ -176,3 +221,7 @@ against the pre-fix annotator and passes against this one.
+   `requirements.txt` are copied from that bundle **unmodified**.
+ - Full record:
+   `medaka-3d/docs/decisions/2026-08-04-three-node-skeleton.md`.
++- 2026-12-08 F re-pairing: `pyqt_multiview_annotator.py`, `README.md`,
++  `run_tests.bat` changed and `tests/test_f_rematch.py` added. The files as
++  they were before are kept at
++  `Z:\StephensU\medaka\annotations\multiview_annotator_source\prefix-20261208-f-rematch\`.
+diff --git a/SHA256SUMS b/SHA256SUMS
+index d3950d8e532e487a11d0e2044ec7acbbd18fe4c9..ae43df3aba74344c1f986257ce5412ef51e75778 100644
+--- a/SHA256SUMS
++++ b/SHA256SUMS
+@@ -1,26 +1,27 @@
+-c454753af9ad9c195aee09525b8a32d1e6cbecb1b87239e66a5c2b54e4bf7214  ./README.md
+-24f8ecfdce41b66e317dbfe000c4d60746b359ce713c81557559d17116e34fa7  ./annotator_helpers.py
+-8e61c5ee59ee96e08a3042ab6a93ec11b3afa010ec50f888c9d590774161309f  ./calibration/XYZ_to_imCoords.joblib
+-9bb7dda927c01c018c411d3b56da58f3e44379f4d4ce1491c5ab67d33e5bf105  ./calibration/calibration_manifest.json
+-f6756885f0b4b2c86033f1818f3681a85084ff56f40dd478ccdc66720063106c  ./calibration/cam0_bundle_refractive.json
+-393cbe50dc8d434d97e2a6ec41005abdb92e08d1691370f42a4de978c31af7f0  ./calibration/cam1_bundle_refractive.json
+-87af873ff80710f51c622c9305b20a5219b3aaede3837cdd92c7964ae0cd06f8  ./calibration/cam2_bundle_refractive.json
+-78caa625ebf07663d6a9b88713ca4dc76723cc22a062e53723b815f5d0880c36  ./calibration/imCoords_to_XYZ.joblib
+-eb4f489bdc8146f9838799b6ef8f005a937e3f45d86b4474952cac2e6f880adb  ./calibration/xy_yz_to_xz.joblib
+-fb3df05fe3f14ab77071ac5bed35a10b06d29d8cd0e32e74b04e165b0ff7f8e6  ./calibration/xz_xy_to_yz.joblib
+-23a225b80d2ba61cb16d2274d8f6fa1f5048bd390572be3bb750f2181090d833  ./calibration/xz_yz_to_xy.joblib
+-ca43c1fd82bb40d0f530935ff347e913b4c6cf9eb45c5fd0becb50579079a617  ./data/videos/README.txt
+-790ef8a4dbd74d8fd3a4dad9cefc5ce9e9f4dbfe9378b6c68e7c6efb272f5a0e  ./paths.local.toml
+-33b0842ff34841f10b2c4e7ce8a0fa02a413c5611a61e83768f105eed93c8a03  ./pyproject.toml
+-eb17cbdd00467288f78d7fe1de9a61a1fddb4ef613901fe340a4ef7ff9199a37  ./pyqt_multiview_annotator.py
+-ba0069a7b350b06a0142c146f6f1202f2a3e3e2ca5f0c7f17f33456f78997dc4  ./requirements.txt
+-847556474c9f3dcebebec5cd4e5ab35e8b57cc0b990e207df1c0ae820a07fd53  ./run_benchmark_fix.bat
+-bc4920fbc2b5161387207acbede8c1664e7c3e6423774cf8baba8fc52e4834f6  ./run_pectoral_3node.bat
+-1f5bddd481976b6e28f4fa6bc1795468f678884f85d3c70cec93da422376315b  ./run_round2.bat
+-0f00dc3c430c16a3e8c4b5894920f2cdff6e0134f2df14e4429290e8de729854  ./run_tests.bat
+-1ecd2a298acfcddc3f6d7c1e0094cf15e35effd808ca1b319f0adbfac6198f19  ./setup_local.ps1
+-fdfda1858489f7736f7d5a15c51e4312f9dd8f09a95c46b92e913bc8698ddbc8  ./tests/test_3node_annotator.py
+-9d4941677550ac1cd33e1a7c6c2b6a8b250968a9f5e7d4f3705aafcbf02694fd  ./tests/test_3node_gui.py
+-359597541d3eb8646a6122ec3cfe13c7a846dc4885d0c5cc642e191ea00d49da  ./tests/test_zoom.py
+-9dff9fe85be42e736b91f40be1d743f5c427f5693736e9fa464b0e3415d7a9a8  ./uv.lock
+-f645007fafc7a38433221224e870d7ae7405542c411c3a9a38ff2ec190dda609  tests/test_quicksave_safety.py
++b9019cab0904febf2350bd0492fe8bdda53d46c0494c95e55903af53560b6f6c *./README.md
++24f8ecfdce41b66e317dbfe000c4d60746b359ce713c81557559d17116e34fa7 *./annotator_helpers.py
++8e61c5ee59ee96e08a3042ab6a93ec11b3afa010ec50f888c9d590774161309f *./calibration/XYZ_to_imCoords.joblib
++9bb7dda927c01c018c411d3b56da58f3e44379f4d4ce1491c5ab67d33e5bf105 *./calibration/calibration_manifest.json
++f6756885f0b4b2c86033f1818f3681a85084ff56f40dd478ccdc66720063106c *./calibration/cam0_bundle_refractive.json
++393cbe50dc8d434d97e2a6ec41005abdb92e08d1691370f42a4de978c31af7f0 *./calibration/cam1_bundle_refractive.json
++87af873ff80710f51c622c9305b20a5219b3aaede3837cdd92c7964ae0cd06f8 *./calibration/cam2_bundle_refractive.json
++78caa625ebf07663d6a9b88713ca4dc76723cc22a062e53723b815f5d0880c36 *./calibration/imCoords_to_XYZ.joblib
++eb4f489bdc8146f9838799b6ef8f005a937e3f45d86b4474952cac2e6f880adb *./calibration/xy_yz_to_xz.joblib
++fb3df05fe3f14ab77071ac5bed35a10b06d29d8cd0e32e74b04e165b0ff7f8e6 *./calibration/xz_xy_to_yz.joblib
++23a225b80d2ba61cb16d2274d8f6fa1f5048bd390572be3bb750f2181090d833 *./calibration/xz_yz_to_xy.joblib
++ca43c1fd82bb40d0f530935ff347e913b4c6cf9eb45c5fd0becb50579079a617 *./data/videos/README.txt
++790ef8a4dbd74d8fd3a4dad9cefc5ce9e9f4dbfe9378b6c68e7c6efb272f5a0e *./paths.local.toml
++33b0842ff34841f10b2c4e7ce8a0fa02a413c5611a61e83768f105eed93c8a03 *./pyproject.toml
++5942a6924062b5408e2b8d4cd41bdbfd0e80deab7187a7f02b25fafbf8613b8e *./pyqt_multiview_annotator.py
++ba0069a7b350b06a0142c146f6f1202f2a3e3e2ca5f0c7f17f33456f78997dc4 *./requirements.txt
++847556474c9f3dcebebec5cd4e5ab35e8b57cc0b990e207df1c0ae820a07fd53 *./run_benchmark_fix.bat
++bc4920fbc2b5161387207acbede8c1664e7c3e6423774cf8baba8fc52e4834f6 *./run_pectoral_3node.bat
++1f5bddd481976b6e28f4fa6bc1795468f678884f85d3c70cec93da422376315b *./run_round2.bat
++d960e1c347cb8ac5d723fa5a8edc2f364c4b67d25e76efeb5d3b470c54d4eb9d *./run_tests.bat
++1ecd2a298acfcddc3f6d7c1e0094cf15e35effd808ca1b319f0adbfac6198f19 *./setup_local.ps1
++fdfda1858489f7736f7d5a15c51e4312f9dd8f09a95c46b92e913bc8698ddbc8 *./tests/test_3node_annotator.py
++9d4941677550ac1cd33e1a7c6c2b6a8b250968a9f5e7d4f3705aafcbf02694fd *./tests/test_3node_gui.py
++6b6d65b70e3cc7c9ab5190ed9acf6d8e4fad797b3af2b1b7b0f05c989b91dede *./tests/test_f_rematch.py
++f645007fafc7a38433221224e870d7ae7405542c411c3a9a38ff2ec190dda609 *./tests/test_quicksave_safety.py
++359597541d3eb8646a6122ec3cfe13c7a846dc4885d0c5cc642e191ea00d49da *./tests/test_zoom.py
++9dff9fe85be42e736b91f40be1d743f5c427f5693736e9fa464b0e3415d7a9a8 *./uv.lock
+diff --git a/pyqt_multiview_annotator.py b/pyqt_multiview_annotator.py
+index d89e1f5420585ad4c68a2ff7e35e903aaedbcd4a..e961637de7ccd0a8c281d6be964c2db1c6b2a55b 100644
+--- a/pyqt_multiview_annotator.py
++++ b/pyqt_multiview_annotator.py
+@@ -65,6 +65,7 @@ CLI
+ """
+ 
+ import argparse
++import copy
+ import shutil
+ import sys
+ from collections import defaultdict
+@@ -180,6 +181,9 @@ FISH_COLORS: Dict[int, Tuple[int, int, int]] = {
+ }
+ FALLBACK_COLOR = (170, 170, 170)
+ 
++# Ctrl+Z steps kept per moment.
++UNDO_DEPTH = 50
++
+ # Visual radius of the mouth/tail circles in image pixels. Keep Large at the
+ # historical 8 px so existing users see no change until they choose a smaller
+ # option from the toolbar.
+@@ -479,13 +483,52 @@ def predict_missing_view(
+         projected = np.asarray(cal.project_world(xyz), dtype=float)
+         arr = projected[VIEW_INDEX[missing]]
+         if arr.shape != (2,) or not np.all(np.isfinite(arr)):
+-            return out
++            # A fish at the water surface often triangulates a few mm above
++            # it, and the refractive model cannot project a point that lies
++            # on the camera side of that camera's port (z > 186 mm for the
++            # top camera). Move it just inside the water and try once more.
++            inside = move_into_water(cal, xyz, VIEW_INDEX[missing])
++            if inside is None:
++                return out
++            arr = np.asarray(cal.project_world(inside), dtype=float)[VIEW_INDEX[missing]]
++            if arr.shape != (2,) or not np.all(np.isfinite(arr)):
++                return out
+     except (RuntimeError, ValueError, np.linalg.LinAlgError):
+         return out
+     out[missing] = (float(arr[0]), float(arr[1]))
+     return out
+ 
+ 
++def move_into_water(
++    cal: Calibration, xyz: np.ndarray, camera_index: int, margin_mm: float = 0.5
++) -> Optional[np.ndarray]:
++    """Return ``xyz`` moved to ``margin_mm`` inside the water as seen by one
++    camera, or ``None`` when it is already inside or the calibration has no
++    flat-port geometry (the polynomial backend).
++
++    Only the component along that camera's interface normal changes, so for
++    the top camera this lowers a point above the surface to just below it and
++    leaves x and y alone.
++    """
++    cameras = getattr(getattr(cal, "_backend", None), "cameras", None)
++    if not cameras or camera_index >= len(cameras):
++        return None
++    camera = cameras[camera_index]
++    if getattr(camera, "layer_count", 0) == 0:
++        return None
++    normal = np.asarray(camera.interface_normal, dtype=float)
++    normal = normal / np.linalg.norm(normal)
++    center = np.asarray(camera.camera_center, dtype=float)
++    point = np.asarray(camera.interface_point, dtype=float)
++    glass = float(camera.glass_thickness_mm) if camera.layer_count == 2 else 0.0
++    depth = float((np.asarray(xyz, dtype=float) - center) @ normal) - float(
++        (point - center) @ normal
++    ) - glass
++    if not np.isfinite(depth) or depth >= 0.0:
++        return None
++    return np.asarray(xyz, dtype=float) + normal * (margin_mm - depth)
++
++
+ def triangulate_xyz(cal: Calibration, pts: Dict[str, Tuple[float, float]]) -> np.ndarray:
+     """Triangulate populated views and return 3D coordinates in millimetres."""
+     triplet = np.array([list(pts[v]) for v in VIEWS], dtype=float)
+@@ -568,6 +611,248 @@ def back_project_view_click(
+     return xyz if np.isfinite(xyz).all() else original
+ 
+ 
++# ---------------------------------------------------------------------------
++# Cross-view matching (F)
++# ---------------------------------------------------------------------------
++#
++# History: until 2026-12-08, F took the most recently edited view as an anchor,
++# kept only the fish present there, and paired each other view to it on its own
++# by the reprojection error of the mouth-tail midpoint. Two failures followed,
++# both reported from contact1 batch 1 (moments 6 and 7):
++#
++# - Instances were deleted. A pair whose midpoint could not be projected into
++#   the third view was scored "no match" and the Hungarian solver still
++#   assigned it, after which the instance was skipped and lost. Fish at the
++#   water surface triangulate a few mm above it, where the top camera cannot
++#   project, so every surface fish was at risk. Fish absent from the anchor
++#   view were dropped as well.
++# - Close fish were paired differently depending on which view was edited
++#   last, because each view was matched to the anchor without the third.
++#
++# Now all three views are matched jointly. A candidate fish (one instance or
++# none from each view) is scored with the calibration's own hypothesis score —
++# the mean squared distance from the triangulated point to each observed water
++# ray, in mm^2 — summed over every node, so no projection is needed and the
++# pectoral and the body direction help separate close fish. Every instance ends
++# up in exactly one fish: F cannot delete anything.
++
++MATCH_NODE_SCORE_CAP_MM2 = 2500.0   # 50 mm from a ray: plainly not this fish
++# A fish lacking one view costs this much. High enough that a correct but
++# loose three-view fish (surface fish score up to ~30 mm^2 a node) is never
++# split into a two-view fish plus a stray single instance; low enough that
++# wrong pairings (hundreds to thousands of mm^2 a node) lose to a gap.
++MATCH_MISSING_VIEW_MM2 = 100.0
++MATCH_KEEP_MARGIN_MM2 = 10.0        # keep the current pairing within this of the best
++MATCH_AMBIGUOUS_MM2 = 30.0          # warn when another pairing is this close
++MATCH_MAX_PER_VIEW = 6              # the seeds hold at most 4 per view-frame
++
++
++@dataclass
++class MatchResult:
++    """Outcome of :func:`match_fish_across_views`.
++
++    ``rows`` lists one ``{view: slot index or None}`` per fish, the slot
++    indices pointing into the ``fish`` list that was matched. Costs are in
++    mm^2 summed over fish and nodes; ``runner_up_cost`` is ``None`` when no
++    other pairing exists.
++    """
++
++    rows: List[Dict[str, Optional[int]]]
++    best_cost: float
++    current_cost: float
++    runner_up_cost: Optional[float]
++
++
++def _row_observations(fish: List[FishKeypoints], row: Dict[str, Optional[int]]):
++    """One ``(3, 2)`` observation per node seen in at least two of the row's views."""
++    out = []
++    for node in NODE_NAMES:
++        obs = np.full((3, 2), np.nan, dtype=float)
++        for view, slot in row.items():
++            if slot is None:
++                continue
++            xy = fish[slot].node(node).get(view)
++            if xy is not None:
++                obs[VIEW_INDEX[view]] = xy
++        if int(np.sum(np.all(np.isfinite(obs), axis=1))) >= 2:
++            out.append(obs)
++    return out
++
++
++def _row_costs(cal: Calibration, fish: List[FishKeypoints], rows) -> np.ndarray:
++    """Cost of each candidate fish in ``rows``, scored in one calibration call."""
++    batches, owners = [], []
++    for index, row in enumerate(rows):
++        for obs in _row_observations(fish, row):
++            batches.append(obs)
++            owners.append(index)
++    costs = np.zeros(len(rows), dtype=float)
++    if batches:
++        scores = np.asarray(cal.score_hypotheses(np.stack(batches)), dtype=float)
++        scores = np.where(np.isfinite(scores), scores, MATCH_NODE_SCORE_CAP_MM2)
++        scores = np.minimum(scores, MATCH_NODE_SCORE_CAP_MM2)
++        np.add.at(costs, np.asarray(owners), scores)
++    for index, row in enumerate(rows):
++        n_views = sum(1 for slot in row.values() if slot is not None)
++        if n_views:
++            costs[index] += MATCH_MISSING_VIEW_MM2 * (len(VIEWS) - n_views)
++    return costs
++
++
++def match_fish_across_views(cal: Calibration, fish: List[FishKeypoints]) -> Optional[MatchResult]:
++    """Pair every instance across the three views at once.
++
++    Each view's instances are padded with empty places to the size of the
++    largest view, and every combination of orderings is scored; the pairing
++    with the lowest total wins. Returns ``None`` when no view has an instance.
++    Raises ``ValueError`` when a view holds more than
++    :data:`MATCH_MAX_PER_VIEW` instances (duplicates to delete first).
++    """
++    from itertools import permutations
++
++    if getattr(cal, "score_unit", None) != "mm^2":
++        raise ValueError(
++            "F needs the refractive calibration (scores in mm^2); this session "
++            f"uses {getattr(cal, 'backend_name', 'an unknown')} calibration."
++        )
++    slots = {v: [i for i, fk in enumerate(fish) if fk.any_point_in_view(v)] for v in VIEWS}
++    size = max(len(s) for s in slots.values())
++    if size == 0:
++        return None
++    if size > MATCH_MAX_PER_VIEW:
++        busiest = max(VIEWS, key=lambda v: len(slots[v]))
++        raise ValueError(
++            f"{busiest} has {size} instances; delete duplicates so no view has "
++            f"more than {MATCH_MAX_PER_VIEW}, then press F again."
++        )
++    # One spare place per view allows one more fish than the busiest view
++    # shows: when each view misses a different fish (2 + 2 + 2 instances of
++    # three animals), the right answer has three fish, not two. Kept to small
++    # views, where (n!)^2 orderings stay cheap.
++    if size <= 4:
++        size += 1
++    padded = {v: slots[v] + [None] * (size - len(slots[v])) for v in VIEWS}
++    top, side1, side2 = VIEWS
++
++    # Cost of every possible fish (a, b, c), one index into each padded view.
++    triples = [(a, b, c) for a in range(size) for b in range(size) for c in range(size)]
++    tensor = _row_costs(
++        cal, fish,
++        [{top: padded[top][a], side1: padded[side1][b], side2: padded[side2][c]}
++         for a, b, c in triples],
++    ).reshape(size, size, size)
++
++    # Every ordering of side1 against every ordering of side2, top held fixed.
++    perms = np.asarray(list(permutations(range(size))), dtype=int)
++    rows_idx = np.arange(size)
++    totals = tensor[rows_idx[None, None, :], perms[:, None, :], perms[None, :, :]].sum(axis=2)
++
++    def partition(i, j):
++        rows = []
++        for k in range(size):
++            row = {top: padded[top][k], side1: padded[side1][perms[i, k]],
++                   side2: padded[side2][perms[j, k]]}
++            if any(slot is not None for slot in row.values()):
++                rows.append(row)
++        return rows
++
++    def key(rows):
++        return frozenset(tuple(row[v] for v in VIEWS) for row in rows)
++
++    order = np.argsort(totals, axis=None, kind="stable")
++    best_i, best_j = np.unravel_index(order[0], totals.shape)
++    best_rows = partition(best_i, best_j)
++    best_key = key(best_rows)
++    runner_up = None
++    for flat in order[1:]:
++        i, j = np.unravel_index(flat, totals.shape)
++        if key(partition(i, j)) != best_key:
++            runner_up = float(totals[i, j])
++            break
++
++    current_rows = [
++        {v: (s if fk.any_point_in_view(v) else None) for v in VIEWS}
++        for s, fk in enumerate(fish)
++        if any(fk.any_point_in_view(v) for v in VIEWS)
++    ]
++    current_cost = float(_row_costs(cal, fish, current_rows).sum())
++    return MatchResult(
++        rows=best_rows,
++        best_cost=float(totals[best_i, best_j]),
++        current_cost=current_cost,
++        runner_up_cost=runner_up,
++    )
++
++
++def rebuild_fish_from_rows(
++    fish: List[FishKeypoints], rows: List[Dict[str, Optional[int]]]
++) -> List[FishKeypoints]:
++    """New fish list from matched rows, numbered to keep the user's IDs.
++
++    Each row takes the existing ID it shares the most views with, so a fish
++    whose instances were already together keeps its ID and colour, and only
++    the instances that move between fish change colour.
++    """
++    from scipy.optimize import linear_sum_assignment
++
++    overlap = np.zeros((len(rows), len(fish)), dtype=float)
++    for r, row in enumerate(rows):
++        for slot in row.values():
++            if slot is not None:
++                overlap[r, slot] += 1.0
++    # Ties go to the lower ID, so an unchanged layout comes back unchanged.
++    overlap -= 1e-3 * np.arange(len(fish))[None, :] / max(1, len(fish))
++    row_ids, slot_ids = linear_sum_assignment(-overlap)
++    target = dict(zip(row_ids.tolist(), slot_ids.tolist(), strict=True))
++    ordered = sorted(range(len(rows)), key=lambda r: target.get(r, len(fish) + r))
++
++    out: List[FishKeypoints] = []
++    for new_id, r in enumerate(ordered):
++        fk = FishKeypoints(fish_id=new_id)
++        for view, slot in rows[r].items():
++            if slot is None:
++                continue
++            for node in NODE_NAMES:
++                fk.node(node)[view] = fish[slot].node(node).get(view)
++                fk.node_visible(node)[view] = fish[slot].node_visible(node).get(view, True)
++        out.append(fk)
++    return out
++
++
++def fill_from_other_views(cal: Calibration, fish: List[FishKeypoints]) -> int:
++    """Propose every node a fish lacks in one view from its other two views.
++
++    Proposed points are saved as visible, as before: they are a geometric
++    guess to drag onto the animal, or to mark hidden when it cannot be seen.
++    Returns the number of points placed.
++    """
++    n_filled = 0
++    for fk in fish:
++        for node in NODE_NAMES:
++            predicted = predict_missing_view(cal, fk.node(node))
++            for v in VIEWS:
++                if fk.node(node)[v] is None and predicted[v] is not None:
++                    fk.node(node)[v] = predicted[v]
++                    fk.node_visible(node)[v] = True
++                    n_filled += 1
++        # An interior node the calibration could not reach still has a body
++        # axis to fall back on wherever both ends are now present.
++        for node in interior_nodes():
++            for v in VIEWS:
++                if fk.node(node)[v] is not None:
++                    continue
++                xy = seed_interior(fk.node(MOUTH)[v], fk.node(TAIL)[v])
++                if xy is not None:
++                    fk.node(node)[v] = xy
++                    fk.node_visible(node)[v] = True
++                    n_filled += 1
++    return n_filled
++
++
++def instances_per_view(fish: List[FishKeypoints]) -> Dict[str, int]:
++    return {v: sum(1 for fk in fish if fk.any_point_in_view(v)) for v in VIEWS}
++
++
+ # ---------------------------------------------------------------------------
+ # Source data: groups
+ # ---------------------------------------------------------------------------
+@@ -920,6 +1205,7 @@ class ViewPane:
+         on_delete,
+         on_toggle_visible,
+         on_request_swap,
++        on_request_swap_view=None,
+         on_place_node=None,
+         missing_nodes=None,
+         label: Optional[str] = None,
+@@ -932,6 +1218,7 @@ class ViewPane:
+             on_moved=on_moved, on_release=on_release, on_delete=on_delete,
+             on_toggle_visible=on_toggle_visible,
+             on_request_swap=on_request_swap,
++            on_request_swap_view=on_request_swap_view,
+             on_place_node=on_place_node,
+             missing_nodes=missing_nodes,
+             z=2.0,
+@@ -1116,6 +1403,7 @@ def _make_keypoint_item(
+     on_delete,
+     on_toggle_visible,
+     on_request_swap,
++    on_request_swap_view=None,
+     on_place_node=None,
+     missing_nodes=None,
+     z: float = 1.0,
+@@ -1155,6 +1443,7 @@ def _make_keypoint_item(
+             self._on_delete = on_delete
+             self._on_toggle_visible = on_toggle_visible
+             self._on_request_swap = on_request_swap
++            self._on_request_swap_view = on_request_swap_view
+             self._on_place_node = on_place_node
+             self._missing_nodes = missing_nodes
+             self._dragging = False
+@@ -1181,6 +1470,13 @@ def _make_keypoint_item(
+                     return
+                 # Ctrl + right-click = destructive / structural menu.
+                 menu = QtWidgets.QMenu()
++                act_swap_view = (
++                    menu.addAction(
++                        f"Swap ID_{self._fish_idx + 1} in {self._view_name} "
++                        f"only…"
++                    )
++                    if self._on_request_swap_view else None
++                )
+                 act_swap = menu.addAction(
+                     f"Swap ID_{self._fish_idx + 1} ↔ another (across all views)…"
+                 )
+@@ -1222,6 +1518,10 @@ def _make_keypoint_item(
+                     self._on_place_node(
+                         self._view_name, self._fish_idx, place_actions[chosen],
+                     )
++                elif act_swap_view is not None and chosen is act_swap_view:
++                    self._on_request_swap_view(
++                        self._view_name, self._fish_idx,
++                    )
+                 elif chosen is act_swap:
+                     self._on_request_swap(
+                         self._view_name, self._fish_idx,
+@@ -1327,14 +1627,14 @@ class MultiviewWindow:
+         self.pending_fish_idx: Optional[int] = None
+         # Target of a pending "place_node": (fish_idx, view, node).
+         self.pending_node: Optional[Tuple[int, str, str]] = None
+-        # Track which view the user last touched. F uses this as the anchor
+-        # for cross-view re-matching: the latest edits are presumed correct,
+-        # so other views are re-paired to follow them.
+-        self.last_edited_view: Optional[str] = None
+         # Per-group edit cache so navigating away doesn't drop the user's
+         # changes. Keyed by ``(experiment, frame_idx)``. Built on demand;
+         # rebuilt from the source LFs only when first visited.
+         self._edited_groups: Dict[Tuple[str, int], FrameGroup] = {}
++        # Per-group undo history for Ctrl+Z: (what was done, the fish list
++        # before it). Kept for the session only; not saved.
++        self._undo: Dict[Tuple[str, int], List[Tuple[str, List[FishKeypoints]]]] = {}
++        self._drag_undo_taken = False
+ 
+         # Build window.
+         self.window = QtWidgets.QMainWindow()
+@@ -1542,6 +1842,7 @@ class MultiviewWindow:
+         self._make_shortcut("Escape", self.cancel_add)
+         self._make_shortcut("F", self.fill_missing_views)
+         self._make_shortcut("L", self.toggle_point_labels)
++        self._make_shortcut("Ctrl+Z", self.undo)
+ 
+     def set_keypoint_size(self, size_name: str) -> None:
+         """Apply a toolbar-selected marker size without altering labels."""
+@@ -1598,18 +1899,24 @@ class MultiviewWindow:
+             "<b>Place &lt;node&gt; here</b>, then click the spot. Do not "
+             "use Add instance for this &mdash; it would create a duplicate "
+             "fish.<br><br>"
+-            "<b>F</b>: re-match all fish across views via calibration "
+-            "(anchored on the most recently edited view) and re-predict "
+-            "the keypoints in the OTHER views from the new matches. The "
+-            "anchor view's keypoints are kept as-is; other views are "
+-            "Hungarian-paired by reprojection error and the empty slots "
+-            "are filled.<br>"
++            "<b>F</b>: pair every instance across the three views at once "
++            "(calibration, all nodes), then propose the points a fish still "
++            "lacks in one view from its other two. F never deletes an "
++            "instance and keeps your pairing unless the calibration clearly "
++            "prefers another. When two pairings fit almost equally well it "
++            "says <i>CHECK THE IDs</i>.<br>"
++            "<b>Ctrl+Z</b>: undo the last edit on this moment (F, swaps, "
++            "deletes, adds, drags, hidden/visible).<br>"
+             "<b>Right-click a keypoint</b>: toggle hidden ↔ visible "
+             "immediately. Hidden keypoints are drawn with the alternate "
+             "fill and saved with <code>visible=False</code>.<br>"
+-            "<b>Ctrl + right-click a keypoint</b>: menu with Swap ID, "
+-            "Place &lt;missing node&gt; here, delete-this-keypoint, "
+-            "delete-this-instance, delete-fish-across-all-views.<br><br>"
++            "<b>Ctrl + right-click a keypoint</b>: menu with <b>Swap ID in "
++            "this view only</b> (fixes one view without touching the other "
++            "two), Swap ID across all views, Place &lt;missing node&gt; here, "
++            "delete-this-keypoint, delete-this-instance, "
++            "delete-fish-across-all-views.<br>"
++            "IDs only link the views while you work: the saved file keeps "
++            "each view's instances, not which fish they are.<br><br>"
+             "<b>Frame nav</b>: <kbd>←</kbd> prev, <kbd>→</kbd> next.<br>"
+             "<b>Zoom</b>: <kbd>=</kbd>/<kbd>-</kbd>; <kbd>0</kbd> fits the "
+             "view and <kbd>Ctrl+0</kbd> fits all current instances.<br>"
+@@ -1965,10 +2272,10 @@ class MultiviewWindow:
+         if fish_idx >= len(self.cur_group.fish):
+             self.cancel_add()
+             return
++        self._push_undo(f"place {node}")
+         fk = self.cur_group.fish[fish_idx]
+         fk.node(node)[view] = (float(x), float(y))
+         fk.node_visible(node)[view] = True
+-        self.last_edited_view = view
+         self.pending_node = None
+         self.add_mode = None
+         self.pending_view = None
+@@ -2038,6 +2345,7 @@ class MultiviewWindow:
+         # candidates is empty -> first instance for this view in this group;
+         # we'll fall through to "new fish" below.
+ 
++        self._push_undo(f"add instance in {view}")
+         if fish_idx is None:
+             fish_idx = len(self.cur_group.fish)
+             self.cur_group.fish.append(FishKeypoints(fish_id=fish_idx))
+@@ -2065,7 +2373,6 @@ class MultiviewWindow:
+             fk.node(node)[view] = xy
+             fk.node_visible(node)[view] = True
+             seeded.append(node)
+-        self.last_edited_view = view
+         suffix = (
+             f" {'/'.join(seeded)} seeded at t={INTERIOR_SEED_T} — drag to correct."
+             if seeded else ""
+@@ -2115,8 +2422,9 @@ class MultiviewWindow:
+         dlg.setWindowTitle(f"Assign ID for new {view} instance")
+         layout = QtWidgets.QVBoxLayout(dlg)
+         layout.addWidget(QtWidgets.QLabel(
+-            f"Calibration can't auto-match yet (need 2 other views populated "
+-            f"for some fish). Pick which existing fish this new instance is:"
++            "Calibration could not decide which fish this new instance is.\n"
++            "Pick one. If unsure, any choice is fine: F re-pairs all three "
++            "views afterwards."
+         ))
+         result: Dict[str, object] = {"value": "cancel"}
+         for fish_idx, hint in candidates:
+@@ -2348,6 +2656,7 @@ class MultiviewWindow:
+                         on_delete=self._on_keypoint_delete,
+                         on_toggle_visible=self._on_keypoint_toggle_visible,
+                         on_request_swap=self._on_keypoint_request_swap,
++                        on_request_swap_view=self._on_keypoint_request_swap_view,
+                         on_place_node=self._begin_place_node,
+                         missing_nodes=self._missing_nodes_for,
+                         label=label,
+@@ -2373,53 +2682,61 @@ class MultiviewWindow:
+         """
+         if self.cur_group is None or fish_idx >= len(self.cur_group.fish):
+             return
++        if not self._drag_undo_taken:
++            # The first move of a drag still sees the old position.
++            self._push_undo(f"move {node}")
++            self._drag_undo_taken = True
+         fk = self.cur_group.fish[fish_idx]
+         fk.node(node)[view] = (float(x), float(y))
+-        self.last_edited_view = view
+         self._update_status()
+ 
+     def _on_keypoint_drag_release(self, view: str, fish_idx: int, node: str):
+         """Called once after a drag ends. Full redraw so error halos refresh."""
++        self._drag_undo_taken = False
+         self._draw_keypoints()
+ 
+-    def _on_keypoint_request_swap(self, view: str, fish_idx: int):
+-        """Show a dialog asking which other fish to swap IDs with. The swap
+-        applies across all views — useful when calibration auto-match (or
+-        the round-2/3 predictions) paired the wrong existing fish.
+-        """
++    # -------------------- undo --------------------
++
++    def _push_undo(self, what: str) -> None:
++        """Record the current group's fish before an edit, for Ctrl+Z."""
+         if self.cur_group is None:
+             return
+-        # Other fish that have at least one keypoint anywhere — swapping with
+-        # an empty fish slot just renames it, which is also fine but rarely
+-        # what's wanted, so we list them last.
+-        candidates: List[Tuple[int, str, bool]] = []
+-        for i, fk in enumerate(self.cur_group.fish):
+-            if i == fish_idx:
+-                continue
+-            has_data = any(
+-                fk.mouth.get(v) is not None or fk.tail.get(v) is not None
+-                for v in VIEWS
+-            )
+-            n_views = sum(
+-                1 for v in VIEWS
+-                if fk.mouth.get(v) is not None or fk.tail.get(v) is not None
+-            )
+-            hint = f"({n_views}/3 views)" if has_data else "(empty slot)"
+-            candidates.append((i, hint, has_data))
+-        if not candidates:
+-            self.status.showMessage("No other fish to swap with.", 3000)
++        key = (self.cur_group.experiment, self.cur_group.frame_idx)
++        stack = self._undo.setdefault(key, [])
++        stack.append((what, copy.deepcopy(self.cur_group.fish)))
++        del stack[:-UNDO_DEPTH]
++
++    def undo(self) -> None:
++        """Ctrl+Z: restore this moment as it was before its last edit."""
++        if self.cur_group is None:
+             return
+-        candidates.sort(key=lambda c: (-(1 if c[2] else 0), c[0]))
++        self.cancel_add()
++        key = (self.cur_group.experiment, self.cur_group.frame_idx)
++        stack = self._undo.get(key)
++        if not stack:
++            self.status.showMessage("Nothing to undo on this moment.", 3000)
++            return
++        what, fish = stack.pop()
++        self.cur_group.fish = fish
++        self._draw_keypoints()
++        self._update_status()
++        self.status.showMessage(
++            f"Undid: {what}. ({len(stack)} more step(s) on this moment.)", 5000
++        )
++
++    # -------------------- ID swaps --------------------
+ 
++    def _ask_which_fish(self, title: str, prompt: str, candidates, *, new_label=None):
++        """Dialog with one coloured button per ``(fish_idx, hint)``, an
++        optional "new ID" button, and Cancel. Returns the chosen index, the
++        string ``"new"``, or ``None`` when cancelled."""
+         QtCore, QtGui, QtWidgets = _qt()
+         dlg = QtWidgets.QDialog(self.window)
+-        dlg.setWindowTitle(f"Swap ID_{fish_idx + 1} with…")
++        dlg.setWindowTitle(title)
+         layout = QtWidgets.QVBoxLayout(dlg)
+-        layout.addWidget(QtWidgets.QLabel(
+-            f"Swap <b>ID_{fish_idx + 1}</b> ↔ which fish? (applies to all 3 views)"
+-        ))
+-        result: Dict[str, Optional[int]] = {"other": None}
+-        for other_idx, hint, _has in candidates:
++        layout.addWidget(QtWidgets.QLabel(prompt))
++        result: Dict[str, object] = {"value": None}
++        for other_idx, hint in candidates:
+             color = self._color_for(other_idx)
+             btn = QtWidgets.QPushButton(f"ID_{other_idx + 1}  {hint}")
+             btn.setStyleSheet(
+@@ -2427,27 +2744,49 @@ class MultiviewWindow:
+                 f"color: white; font-weight: bold; padding: 6px 12px; }}"
+             )
+             def _pick(_checked=False, idx=other_idx, r=result, d=dlg):
+-                r["other"] = idx
++                r["value"] = idx
+                 d.accept()
+             btn.clicked.connect(_pick)
+             layout.addWidget(btn)
++        if new_label:
++            new_btn = QtWidgets.QPushButton(new_label)
++            def _new(_checked=False, r=result, d=dlg):
++                r["value"] = "new"
++                d.accept()
++            new_btn.clicked.connect(_new)
++            layout.addWidget(new_btn)
+         cancel = QtWidgets.QPushButton("Cancel")
+         cancel.clicked.connect(dlg.reject)
+         layout.addWidget(cancel)
+         if dlg.exec_() != QtWidgets.QDialog.Accepted:
++            return None
++        return result["value"]
++
++    def _on_keypoint_request_swap(self, view: str, fish_idx: int):
++        """Swap two fish IDs in all three views."""
++        if self.cur_group is None:
+             return
+-        other = result["other"]
++        candidates = []
++        for i, fk in enumerate(self.cur_group.fish):
++            if i == fish_idx:
++                continue
++            n_views = sum(1 for v in VIEWS if fk.any_point_in_view(v))
++            candidates.append((i, f"({n_views}/3 views)" if n_views else "(empty slot)"))
++        if not candidates:
++            self.status.showMessage("No other fish to swap with.", 3000)
++            return
++        candidates.sort(key=lambda c: (c[1] == "(empty slot)", c[0]))
++        other = self._ask_which_fish(
++            f"Swap ID_{fish_idx + 1} with…",
++            f"Swap <b>ID_{fish_idx + 1}</b> ↔ which fish? (applies to all 3 views)",
++            candidates,
++        )
+         if other is None:
+             return
+-        # Swap the keypoint dicts between the two fish slots. Keep the
+-        # ``fish_id`` field aligned with the slot index so colors stay
+-        # tied to position (and downstream code is happy).
++        self._push_undo(f"swap ID_{fish_idx + 1} and ID_{other + 1} in all views")
+         a = self.cur_group.fish[fish_idx]
+         b = self.cur_group.fish[other]
+-        # Swapping the whole per-node stores covers every node at once. The
+-        # previous four-line version named mouth and tail explicitly and would
+-        # have left any third node behind on the original fish — a silent
+-        # half-swap, and exactly the ID error this command exists to fix.
++        # Swapping the whole per-node stores covers every node at once.
+         a.pos, b.pos = b.pos, a.pos
+         a.vis, b.vis = b.vis, a.vis
+         self._draw_keypoints()
+@@ -2457,10 +2796,56 @@ class MultiviewWindow:
+             5000,
+         )
+ 
++    def _on_keypoint_request_swap_view(self, view: str, fish_idx: int):
++        """Swap two fish IDs in one view only, leaving the other views alone.
++
++        This is the fix for a single view that F (or the seed) paired with the
++        wrong fish. Swapping with a fish that has no instance in this view
++        moves this instance to it; "New ID" moves it to a fish of its own.
++        """
++        if self.cur_group is None or fish_idx >= len(self.cur_group.fish):
++            return
++        candidates = []
++        for i, fk in enumerate(self.cur_group.fish):
++            if i == fish_idx:
++                continue
++            here = fk.any_point_in_view(view)
++            elsewhere = [v.split("_")[0] for v in VIEWS if v != view and fk.any_point_in_view(v)]
++            hint = ("has an instance here" if here else "no instance here: moves it") + (
++                f"; also in {'+'.join(elsewhere)}" if elsewhere else ""
++            )
++            candidates.append((i, f"({hint})"))
++        other = self._ask_which_fish(
++            f"Swap ID_{fish_idx + 1} in {view} only",
++            f"In <b>{view}</b> only, swap <b>ID_{fish_idx + 1}</b> ↔ which fish?<br>"
++            "The other two views keep their IDs.",
++            candidates,
++            new_label="New ID (give this instance a fish of its own)",
++        )
++        if other is None:
++            return
++        self._push_undo(f"swap ID_{fish_idx + 1} in {view}")
++        if other == "new":
++            other = len(self.cur_group.fish)
++            self.cur_group.fish.append(FishKeypoints(fish_id=other))
++        a = self.cur_group.fish[fish_idx]
++        b = self.cur_group.fish[other]
++        for node in set(a.pos) | set(b.pos) | set(NODE_NAMES):
++            pa, pb = a.node(node), b.node(node)
++            pa[view], pb[view] = pb.get(view), pa.get(view)
++            va, vb = a.node_visible(node), b.node_visible(node)
++            va[view], vb[view] = vb.get(view, True), va.get(view, True)
++        self._draw_keypoints()
++        self._update_status()
++        self.status.showMessage(
++            f"Swapped ID_{fish_idx + 1} ↔ ID_{other + 1} in {view} only.", 5000
++        )
++
+     def _on_keypoint_toggle_visible(self, view: str, fish_idx: int, node: str):
+         """Flip the visibility flag for a single (fish, view, node)."""
+         if self.cur_group is None or fish_idx >= len(self.cur_group.fish):
+             return
++        self._push_undo(f"hidden/visible on {node}")
+         fk = self.cur_group.fish[fish_idx]
+         vis_dict = fk.node_visible(node)
+         vis_dict[view] = not vis_dict.get(view, True)
+@@ -2480,235 +2865,101 @@ class MultiviewWindow:
+         """
+         if self.cur_group is None or fish_idx >= len(self.cur_group.fish):
+             return
++        if scope not in ("keypoint", "instance", "fish") or (
++            scope == "keypoint" and node not in NODE_NAMES
++        ):
++            return
++        self._push_undo(f"delete ({scope})")
+         fk = self.cur_group.fish[fish_idx]
+-        if scope == "keypoint" and node in NODE_NAMES:
++        if scope == "keypoint":
+             fk.node(node)[view] = None
+-            self.last_edited_view = view
+             msg = f"Deleted ID_{fish_idx + 1} {node} in {view}."
+         elif scope == "instance":
+             for n in NODE_NAMES:
+                 fk.node(n)[view] = None
+-            self.last_edited_view = view
+             msg = f"Deleted ID_{fish_idx + 1} instance in {view}."
+-        elif scope == "fish":
++        else:
+             for n in NODE_NAMES:
+                 for v in VIEWS:
+                     fk.node(n)[v] = None
+             msg = f"Deleted ID_{fish_idx + 1} from all views."
+-        else:
+-            return
+         self._draw_keypoints()
+         self._update_status()
+-        self.status.showMessage(msg, 4000)
++        self.status.showMessage(msg + "  (Ctrl+Z undoes it.)", 4000)
+ 
+     # -------------------- fill / errors --------------------
+ 
+     def fill_missing_views(self):
+-        """Re-match all fish across views via calibration, anchored on the
+-        most recently edited view, then re-predict the keypoints in the
+-        other views from those (now consistent) matches.
+-
+-        Steps:
+-          1. Pick the *anchor* view: the view the user touched last (added,
+-             dragged, or deleted). Falls back to whichever view has the most
+-             detections if the user hasn't edited yet.
+-          2. The anchor view's instances become the new fish slots — slot
+-             order is preserved so colors don't shuffle for the user.
+-          3. For each *other* view, build a pairwise reprojection-error cost
+-             matrix between anchor's instances and the view's existing
+-             instances. Hungarian assign to find the best pairing. The
+-             paired instances are slotted into the matching anchor slot.
+-             Unmatched anchor slots stay empty in that view.
+-          4. Predict any still-empty (mouth, tail) entries via the pairwise
+-             calibration model. Those predicted points are flagged
+-             ``visible=True`` (they're a geometric best-guess; the user can
+-             toggle to hidden if they're an inference rather than visible).
++        """F: pair every instance across the three views, then propose the
++        views each fish still lacks.
++
++        The pairing is joint over all three views (see
++        :func:`match_fish_across_views`). The current pairing is kept when the
++        calibration does not clearly prefer another, so a pairing fixed by
++        hand survives a later F; F only ever moves instances between fish and
++        adds proposed points, never removes one. ``Ctrl+Z`` undoes it.
+         """
+         if self.cur_group is None:
+             self.status.showMessage("F: no group loaded.", 3000)
+             return
+-
+-        # Step 1: pick anchor view.
+-        det_per_view = {v: self._detections_in_view(v) for v in VIEWS}
+-        nonempty_views = [v for v in VIEWS if det_per_view[v]]
+-        if not nonempty_views:
++        fish = self.cur_group.fish
++        before = instances_per_view(fish)
++        if not any(before.values()):
+             self.status.showMessage("F: no annotations yet.", 3000)
+             return
+-        if (
+-            self.last_edited_view in nonempty_views
+-        ):
+-            anchor = self.last_edited_view
+-        else:
+-            anchor = max(nonempty_views, key=lambda v: len(det_per_view[v]))
+-
+-        # Step 2: anchor's instances seed the new fish slots.
+-        new_fish: List[FishKeypoints] = []
+-        for det in det_per_view[anchor]:
+-            fk = FishKeypoints()
+-            for node in NODE_NAMES:
+-                fk.node(node)[anchor] = det["pos"].get(node)
+-                fk.node_visible(node)[anchor] = det["vis"].get(node, True)
+-            new_fish.append(fk)
+-
+-        # Step 3: match each other view's instances to anchor slots via
+-        # pairwise reprojection cost + Hungarian assignment.
+         try:
+-            from scipy.optimize import linear_sum_assignment
+-        except ImportError:  # pragma: no cover - scipy is in deps
+-            self.status.showMessage("F: scipy required for re-matching.", 4000)
++            result = match_fish_across_views(self.cal, fish)
++        except ValueError as exc:
++            self.status.showMessage(f"F: {exc}", 8000)
+             return
+ 
+-        rematch_summary: List[str] = []
+-        for view in VIEWS:
+-            if view == anchor or not det_per_view[view]:
+-                continue
+-            n_anc = len(new_fish)
+-            n_oth = len(det_per_view[view])
+-            if n_anc == 0 or n_oth == 0:
+-                continue
+-            cost = np.full((n_anc, n_oth), 1e6, dtype=float)
+-            for i, fk_a in enumerate(new_fish):
+-                cent_a = self._fish_centroid_in_view(fk_a, anchor)
+-                if cent_a is None:
+-                    continue
+-                for j, det_o in enumerate(det_per_view[view]):
+-                    cent_o = self._inst_centroid(det_o)
+-                    if cent_o is None:
+-                        continue
+-                    err = self._pair_reprojection_error(
+-                        anchor, cent_a, view, cent_o,
+-                    )
+-                    if err is not None and np.isfinite(err):
+-                        cost[i, j] = err
+-            # Hungarian (rectangular OK).
+-            try:
+-                rows, cols = linear_sum_assignment(cost)
+-            except ValueError:
+-                continue
+-            paired = 0
+-            for i, j in zip(rows, cols):
+-                if cost[i, j] >= 1e6:
+-                    continue
+-                det_o = det_per_view[view][int(j)]
+-                for node in NODE_NAMES:
+-                    new_fish[int(i)].node(node)[view] = det_o["pos"].get(node)
+-                    new_fish[int(i)].node_visible(node)[view] = det_o["vis"].get(node, True)
+-                paired += 1
+-            unmatched_oth = n_oth - paired
+-            rematch_summary.append(
+-                f"{view}: paired {paired}/{n_oth}"
+-                + (f" (+{unmatched_oth} unmatched)" if unmatched_oth else "")
++        keep = result.current_cost <= result.best_cost + MATCH_KEEP_MARGIN_MM2
++        if keep:
++            new_fish = [copy.deepcopy(fk) for fk in fish]
++        else:
++            new_fish = rebuild_fish_from_rows(fish, result.rows)
++        if instances_per_view(new_fish) != before:
++            # Cannot happen by construction; refuse rather than lose a label.
++            self.status.showMessage(
++                "F: refused - the re-pairing would change the number of "
++                f"instances per view ({before} -> {instances_per_view(new_fish)}). "
++                "Nothing was changed; please report this moment.",
++                0,
+             )
+-
+-        # Step 4: predict any still-empty views via pairwise model.
+-        n_filled = 0
+-        for fk in new_fish:
+-            for node in NODE_NAMES:
+-                predicted = predict_missing_view(self.cal, fk.node(node))
+-                for v in VIEWS:
+-                    if fk.node(node)[v] is None and predicted[v] is not None:
+-                        fk.node(node)[v] = predicted[v]
+-                        fk.node_visible(node)[v] = True
+-                        n_filled += 1
+-            # An interior node the calibration could not reach — because it was
+-            # missing in too many views to triangulate — still has a body axis
+-            # to fall back on wherever both ends are now present.
+-            for node in interior_nodes():
+-                for v in VIEWS:
+-                    if fk.node(node)[v] is not None:
+-                        continue
+-                    xy = seed_interior(fk.node(MOUTH)[v], fk.node(TAIL)[v])
+-                    if xy is not None:
+-                        fk.node(node)[v] = xy
+-                        fk.node_visible(node)[v] = True
+-                        n_filled += 1
+-
+-        self.cur_group.fish = new_fish
++            return
++        n_filled = fill_from_other_views(self.cal, new_fish)
++        if keep and n_filled == 0:
++            pairing = "pairing unchanged"
++        else:
++            self._push_undo("F")
++            pairing = "kept the current pairing" if keep else "re-paired the fish"
++            self.cur_group.fish = new_fish
++        # Only a moment where every fish has all three views is worth a
++        # warning: in a partial one, a fish seen once can join several others
++        # about equally well, which is true about half the raw seeds and would
++        # train the labeller to ignore the message.
++        complete = all(
++            all(slot is not None for slot in row.values()) for row in result.rows
++        )
++        ambiguous = (
++            complete
++            and result.runner_up_cost is not None
++            and result.runner_up_cost - result.best_cost < MATCH_AMBIGUOUS_MM2
++        )
+         self._draw_keypoints()
+         self._update_status()
++        n_fish = sum(1 for fk in new_fish if any(fk.any_point_in_view(v) for v in VIEWS))
+         msg = (
+-            f"F: anchored on {anchor}, {len(new_fish)} fish slot(s); "
+-            + ("; ".join(rematch_summary) if rematch_summary else "no other views to match")
+-            + f"; filled {n_filled} keypoint(s) via calibration."
+-        )
+-        self.status.showMessage(msg, 7000)
+-
+-    # -------------------- helpers used by F (re-match + fill) --------------------
+-
+-    def _detections_in_view(self, view: str) -> List[Dict]:
+-        """Per-node position/visibility maps for every fish with at least one
+-        keypoint in this view.
+-
+-        ``mouth``/``tail`` are kept alongside ``pos``/``vis`` because the
+-        centroid used for cross-view matching is defined on the body axis
+-        only — an interior node contributes no independent geometry and
+-        including it would just re-weight the same segment.
+-        """
+-        out: List[Dict] = []
+-        if self.cur_group is None:
+-            return out
+-        for fk in self.cur_group.fish:
+-            if not fk.any_point_in_view(view):
+-                continue
+-            out.append({
+-                "pos": {n: fk.node(n).get(view) for n in NODE_NAMES},
+-                "vis": {n: fk.node_visible(n).get(view, True) for n in NODE_NAMES},
+-                "mouth": fk.node(MOUTH).get(view),
+-                "tail": fk.node(TAIL).get(view),
+-            })
+-        return out
+-
+-    def _fish_centroid_in_view(self, fk: FishKeypoints, view: str):
+-        return _instance_centroid(fk.node(MOUTH).get(view), fk.node(TAIL).get(view))
+-
+-    def _inst_centroid(self, det: Dict):
+-        return _instance_centroid(det.get("mouth"), det.get("tail"))
+-
+-    def _pair_reprojection_error(
+-        self,
+-        view_a: str,
+-        cent_a: Tuple[float, float],
+-        view_b: str,
+-        cent_b: Tuple[float, float],
+-    ) -> Optional[float]:
+-        """Pairwise reprojection consistency: predict the 3rd view from
+-        (cent_a, cent_b), triangulate the full triplet, reproject through
+-        XYZ_to_imCoords, return the sum of pixel errors on the 2 observed
+-        views. Lower = better (a, b) correspondence.
+-        """
+-        third = [v for v in VIEWS if v != view_a and v != view_b][0]
+-        cents = {view_a: cent_a, view_b: cent_b, third: None}
+-        pred = predict_missing_view(self.cal, cents)
+-        if pred[third] is None:
+-            return None
+-        triplet = np.array(
+-            [
+-                list(cent_a) if v == view_a
+-                else (list(cent_b) if v == view_b else list(pred[third]))
+-                for v in VIEWS
+-            ],
+-            dtype=float,
++            f"F: {pairing} ({n_fish} fish; fit {result.best_cost:.0f} mm^2"
++            + (f", next best {result.runner_up_cost:.0f}" if result.runner_up_cost is not None else "")
++            + f"); proposed {n_filled} point(s)."
+         )
+-        try:
+-            xyz = self.cal.compute_XYZ_from_imageCoord_triplet(triplet)
+-        except Exception:
+-            return None
+-        if (
+-            not np.all(np.isfinite(xyz))
+-            or np.any(xyz < -50) or np.any(xyz > 250)
+-        ):
+-            return None
+-        try:
+-            reproj = reproject_xyz(self.cal, xyz)
+-        except RuntimeError:
+-            return None
+-        err_a = float(np.hypot(
+-            cent_a[0] - reproj[view_a][0], cent_a[1] - reproj[view_a][1],
+-        ))
+-        err_b = float(np.hypot(
+-            cent_b[0] - reproj[view_b][0], cent_b[1] - reproj[view_b][1],
+-        ))
+-        return err_a + err_b
++        if ambiguous:
++            msg += (
++                "  CHECK THE IDs: another pairing fits almost as well. If one "
++                "view is wrong, Ctrl + right-click -> Swap ID in this view only."
++            )
++        self.status.showMessage(msg, 15000 if ambiguous else 7000)
+ 
+     def _update_status(self):
+         if self.cur_group is None:
+diff --git a/run_tests.bat b/run_tests.bat
+index 3c411ea75d255ebe01a4fc75614ebbf48923b653..55a48e01f926f4a074db47636a56cd3840184f5b 100644
+--- a/run_tests.bat
++++ b/run_tests.bat
+@@ -1,5 +1,5 @@
+ @echo off
+-REM Re-run the 48 checks on the 3-node annotator and the seed.
++REM Re-run the checks on the 3-node annotator and the seed.
+ REM Run from a local copy of this bundle, after run_pectoral_3node.bat has
+ REM installed dependencies at least once.
+ 
+@@ -43,6 +43,11 @@ echo === zoom / pan checks ===
+ uv run python "tests\test_zoom.py" "pyqt_multiview_annotator.py" "%SEED%" "%BUNDLE%"
+ if errorlevel 1 goto :failed
+ 
++echo.
++echo === F re-pairing, per-view swap, Ctrl+Z (the 2026-12-08 lost-instance path) ===
++uv run python "tests\test_f_rematch.py" "pyqt_multiview_annotator.py" "%SEED%" "%BUNDLE%"
++if errorlevel 1 goto :failed
++
+ echo.
+ echo === quick-save safety (the 2026-08-10 data-loss path) ===
+ uv run python "tests\test_quicksave_safety.py" "pyqt_multiview_annotator.py" "%SEED%" "%BUNDLE%" "%TEMP%\quicksave_safety"
+diff --git a/tests/test_f_rematch.py b/tests/test_f_rematch.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b0047c16e6475deaff64dc10c6a8f5539acf371a
+--- /dev/null
++++ b/tests/test_f_rematch.py
+@@ -0,0 +1,323 @@
++"""F (cross-view re-pairing), per-view ID swap and Ctrl+Z.
++
++Written 2026-12-08 after contact1 batch 1, moments 6 and 7: the previous F
++deleted instances of fish at the water surface and paired close fish
++differently depending on the view edited last. Synthetic fish are placed in 3D
++and projected through the real calibration, so the right answer is known.
++
++    python tests/test_f_rematch.py <pyqt_multiview_annotator.py> <seed.pkg.slp> <bundle>
++"""
++import copy
++import os
++import sys
++from pathlib import Path
++
++os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
++
++ANNOTATOR = Path(sys.argv[1])
++SEED = Path(sys.argv[2])
++BUNDLE = Path(sys.argv[3])
++sys.path.insert(0, str(BUNDLE))
++sys.path.insert(0, str(ANNOTATOR.parent))
++
++import numpy as np  # noqa: E402
++import sleap_io as sio  # noqa: E402
++
++import pyqt_multiview_annotator as A  # noqa: E402
++from annotator_helpers import Calibration  # noqa: E402
++
++failures = []
++
++
++def check(name, condition, detail=""):
++    print(f"  {'PASS' if condition else 'FAIL'}  {name}{('  - ' + detail) if detail else ''}")
++    if not condition:
++        failures.append(name)
++
++
++A.set_node_names(["mouth", "pectoral", "tail"])
++cal = Calibration(str(BUNDLE / "calibration"), backend="auto")
++print(f"calibration: {cal.backend_name}")
++VIEWS = A.VIEWS
++
++
++def fish_3d(mouth, direction, length=30.0):
++    mouth = np.asarray(mouth, dtype=float)
++    d = np.asarray(direction, dtype=float)
++    d = d / np.linalg.norm(d)
++    return {"mouth": mouth, "pectoral": mouth + 0.3 * length * d, "tail": mouth + length * d}
++
++
++def project(points, view, *, top_z_cap=None):
++    out = {}
++    for node, xyz in points.items():
++        xyz = np.array(xyz, dtype=float)
++        if view == "top_cam" and top_z_cap is not None:
++            xyz[2] = min(xyz[2], top_z_cap)
++        xy = np.asarray(cal.project_world(xyz))[A.VIEW_INDEX[view]]
++        assert np.all(np.isfinite(xy)), (node, view, xyz)
++        out[node] = (float(xy[0]), float(xy[1]))
++    return out
++
++
++def build(truth, present, order=None, *, top_z_cap=None):
++    """Fish slots from synthetic animals.
++
++    ``present[view]`` lists which animals have an instance in that view;
++    ``order[view]`` (default: as listed) says which slot each lands in, so
++    a scrambled order is a wrong pairing to be repaired.
++    """
++    n_slots = max(len(v) for v in present.values())
++    fish = [A.FishKeypoints(fish_id=i) for i in range(n_slots)]
++    for view in VIEWS:
++        animals = present[view] if order is None else order[view]
++        for slot, animal in enumerate(animals):
++            for node, xy in project(truth[animal], view, top_z_cap=top_z_cap).items():
++                fish[slot].node(node)[view] = xy
++                fish[slot].node_visible(node)[view] = True
++    return fish
++
++
++def identify(fish, truth, *, top_z_cap=None):
++    """Which animal each slot's instance is, per view (None when absent)."""
++    rows = []
++    for fk in fish:
++        row = {}
++        for view in VIEWS:
++            mouth = fk.node("mouth").get(view)
++            if mouth is None:
++                row[view] = None
++                continue
++            best, best_d = None, np.inf
++            for animal, pts in truth.items():
++                xy = project(pts, view, top_z_cap=top_z_cap)["mouth"]
++                d = np.hypot(xy[0] - mouth[0], xy[1] - mouth[1])
++                if d < best_d:
++                    best, best_d = animal, d
++            row[view] = best if best_d < 1.0 else "?"
++        rows.append(row)
++    return rows
++
++
++def consistent(rows):
++    """Every slot holds one animal in all the views it has."""
++    return all(len({a for a in row.values() if a is not None}) <= 1 for row in rows)
++
++
++def run_f(fish):
++    result = A.match_fish_across_views(cal, fish)
++    keep = result.current_cost <= result.best_cost + A.MATCH_KEEP_MARGIN_MM2
++    new = copy.deepcopy(fish) if keep else A.rebuild_fish_from_rows(fish, result.rows)
++    return new, result, keep
++
++
++three = {
++    "A": fish_3d((60, 60, 80), (1, 0.2, 0)),
++    "B": fish_3d((120, 90, 120), (-0.3, 1, 0.1)),
++    "C": fish_3d((90, 140, 40), (0.5, -1, 0)),
++}
++all3 = {v: ["A", "B", "C"] for v in VIEWS}
++
++print("1. surface fish: no instance lost, pairing right")
++# Side views see the fish at z = 192, the top view as if at the surface: the
++# geometry that made the old F drop instances (top cannot project above 186).
++surface = {
++    "A": fish_3d((40, 30, 192), (1, 0, 0)),
++    "B": fish_3d((48, 36, 191), (1, 0.4, 0)),
++    "C": fish_3d((130, 120, 60), (0, 1, 0)),
++}
++fish = build(surface, all3, {"top_cam": ["A", "B", "C"], "side1_cam": ["B", "A", "C"],
++                             "side2_cam": ["C", "A", "B"]}, top_z_cap=185.9)
++new, result, keep = run_f(fish)
++check("instances per view unchanged",
++      A.instances_per_view(new) == A.instances_per_view(fish), str(A.instances_per_view(new)))
++check("every slot holds one animal", consistent(identify(new, surface, top_z_cap=185.9)),
++      str(identify(new, surface, top_z_cap=185.9)))
++
++print("2. a scrambled view is repaired, whichever view it is")
++for view in VIEWS:
++    order = {v: ["A", "B", "C"] for v in VIEWS}
++    order[view] = ["B", "C", "A"]
++    fish = build(three, all3, order)
++    new, result, keep = run_f(fish)
++    rows = identify(new, three)
++    check(f"{view} scrambled -> consistent", consistent(rows) and not keep, str(rows))
++    unchanged = [v for v in VIEWS if v != view]
++    check(f"{view} scrambled -> the other views keep their IDs",
++          all(rows[i][v] == ["A", "B", "C"][i] for i in range(3) for v in unchanged), str(rows))
++
++print("3. close fish pointing different ways")
++close = {
++    "A": fish_3d((80, 80, 90), (1, 0, 0)),
++    "B": fish_3d((83, 82, 92), (-0.2, 1, 0)),
++    "C": fish_3d((150, 40, 150), (0, 0, 1)),
++}
++for view in VIEWS:
++    order = {v: ["A", "B", "C"] for v in VIEWS}
++    order[view] = ["B", "A", "C"]
++    new, result, keep = run_f(build(close, all3, order))
++    check(f"close pair swapped in {view} -> repaired", consistent(identify(new, close)),
++          str(identify(new, close)))
++
++print("4. one fish missing in one view: kept, then proposed there")
++present = {"top_cam": ["A", "B", "C"], "side1_cam": ["A", "B", "C"], "side2_cam": ["A", "C"]}
++fish = build(three, present, {"top_cam": ["A", "B", "C"], "side1_cam": ["C", "A", "B"],
++                              "side2_cam": ["C", "A"]})
++new, result, keep = run_f(fish)
++check("no instance lost", A.instances_per_view(new) == A.instances_per_view(fish))
++check("pairing consistent", consistent(identify(new, three)), str(identify(new, three)))
++n_filled = A.fill_from_other_views(cal, new)
++check("missing side2 proposed for every node", n_filled == 3, str(n_filled))
++b_rows = [fk for fk, row in zip(new, identify(new, three), strict=True) if row["top_cam"] == "B"]
++if b_rows:
++    proposed = b_rows[0].node("mouth")["side2_cam"]
++    truth_xy = project(three["B"], "side2_cam")["mouth"]
++    err = np.hypot(proposed[0] - truth_xy[0], proposed[1] - truth_xy[1]) if proposed else np.inf
++    check("proposed side2 mouth lands on the animal", err < 2.0, f"{err:.2f} px")
++
++print("5. each view missing a different fish (2+2+2): three fish, not two")
++present = {"top_cam": ["A", "B"], "side1_cam": ["A", "C"], "side2_cam": ["B", "C"]}
++fish = build(three, present)
++new, result, keep = run_f(fish)
++rows = identify(new, three)
++check("three fish", len(new) == 3, str(rows))
++check("each slot one animal", consistent(rows), str(rows))
++
++print("6. a fish at the surface can be proposed in the top view")
++fk = A.FishKeypoints()
++for view in ("side1_cam", "side2_cam"):
++    for node, xy in project(surface["A"], view).items():
++        fk.node(node)[view] = xy
++n = A.fill_from_other_views(cal, [fk])
++check("top view proposed for all nodes", n == 3 and fk.node("mouth")["top_cam"] is not None, str(n))
++moved = A.move_into_water(cal, np.array([40.0, 30.0, 192.0]), 0)
++check("move_into_water lowers a point above the surface",
++      moved is not None and moved[2] < 186.0 and abs(moved[0] - 40.0) < 1.0,
++      str(None if moved is None else np.round(moved, 2)))
++check("move_into_water leaves a point in the water alone",
++      A.move_into_water(cal, np.array([40.0, 30.0, 150.0]), 0) is None)
++
++print("7. ambiguous pairing: the current one is kept and flagged")
++# B 10 mm directly under A: the top view cannot tell them apart. (90 mm apart
++# it can: perspective separates them by ~18 mm^2, beyond the keep margin.)
++stacked = {
++    "A": fish_3d((90, 90, 150), (1, 0, 0)),
++    "B": fish_3d((90, 90, 140), (1, 0, 0)),
++    "C": fish_3d((40, 150, 100), (0, -1, 0)),
++}
++for order_top in (["A", "B", "C"], ["B", "A", "C"]):
++    order = {v: ["A", "B", "C"] for v in VIEWS}
++    order["top_cam"] = order_top
++    fish = build(stacked, all3, order)
++    new, result, keep = run_f(fish)
++    flagged = (result.runner_up_cost is not None
++               and result.runner_up_cost - result.best_cost < A.MATCH_AMBIGUOUS_MM2)
++    check(f"top order {order_top}: kept", keep)
++    check(f"top order {order_top}: flagged ambiguous", flagged,
++          f"best {result.best_cost:.1f}, next {result.runner_up_cost}")
++
++print("8. window: F, per-view swap and Ctrl+Z")
++labels = sio.load_slp(str(SEED))
++A.set_node_names([n.name for n in labels.skeletons[0].nodes])
++groups = A.build_groups(labels)
++keys = A.filter_groups(groups, min_views=1)
++QtCore, QtGui, QtWidgets = A._qt()
++app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv[:1])
++win = A.MultiviewWindow(
++    labels=labels, cal=cal, group_keys=keys, groups_src=groups,
++    medaka_data_dir=BUNDLE / "data" / "videos",
++    out_path=Path(os.environ.get("TEMP", ".")) / "f_rematch_test.pkg.slp",
++)
++order = {v: ["A", "B", "C"] for v in VIEWS}
++order["side2_cam"] = ["C", "A", "B"]
++win.cur_group.fish = build(three, all3, order)
++original = copy.deepcopy(win.cur_group.fish)
++win.fill_missing_views()
++check("F repairs the scrambled view", consistent(identify(win.cur_group.fish, three)),
++      win.status.currentMessage())
++check("F says it re-paired", "re-paired" in win.status.currentMessage(), win.status.currentMessage())
++win.undo()
++check("Ctrl+Z restores the moment before F",
++      [fk.pos for fk in win.cur_group.fish] == [fk.pos for fk in original])
++
++win.cur_group.fish = build(three, all3)
++before = copy.deepcopy(win.cur_group.fish)
++win._ask_which_fish = lambda *args, **kwargs: 2  # pick ID_3 in the dialog
++win._on_keypoint_request_swap_view("side1_cam", 0)
++rows = identify(win.cur_group.fish, three)
++check("per-view swap moves only side1",
++      [r["side1_cam"] for r in rows] == ["C", "B", "A"]
++      and [r["top_cam"] for r in rows] == ["A", "B", "C"]
++      and [r["side2_cam"] for r in rows] == ["A", "B", "C"], str(rows))
++check("pectoral and visibility moved with it",
++      win.cur_group.fish[0].node("pectoral")["side1_cam"]
++      == before[2].node("pectoral")["side1_cam"])
++win._ask_which_fish = lambda *args, **kwargs: "new"
++win._on_keypoint_request_swap_view("top_cam", 1)
++check("New ID moves the instance to a fourth fish",
++      len(win.cur_group.fish) == 4 and not win.cur_group.fish[1].any_point_in_view("top_cam")
++      and win.cur_group.fish[3].any_point_in_view("top_cam"))
++win.undo()
++win.undo()
++check("two Ctrl+Z undo both swaps",
++      [fk.pos for fk in win.cur_group.fish] == [fk.pos for fk in before])
++win._on_keypoint_delete("top_cam", 0, None, "fish")
++win.undo()
++check("Ctrl+Z undoes a delete", [fk.pos for fk in win.cur_group.fish] == [fk.pos for fk in before])
++win._on_keypoint_moved("top_cam", 0, "mouth", 1.0, 2.0)
++win._on_keypoint_moved("top_cam", 0, "mouth", 3.0, 4.0)
++win._on_keypoint_drag_release("top_cam", 0, "mouth")
++win.undo()
++check("one Ctrl+Z undoes a whole drag",
++      win.cur_group.fish[0].node("mouth")["top_cam"] == before[0].node("mouth")["top_cam"])
++
++print("9. the Ctrl + right-click menu reaches the per-view swap")
++win.cur_group.fish = build(three, all3)
++win._draw_keypoints()
++pane = win.panes["side2_cam"]
++item = next(
++    it for it in pane.keypoint_items
++    if getattr(it, "_fish_idx", None) == 0 and getattr(it, "_node", None) == "mouth"
++)
++
++
++class _CtrlRightClick:
++    def button(self):
++        return QtCore.Qt.RightButton
++
++    def modifiers(self):
++        return QtCore.Qt.ControlModifier
++
++    def screenPos(self):
++        return QtCore.QPoint(0, 0)
++
++    def accept(self):
++        pass
++
++
++offered = []
++
++
++def _choose_view_swap(menu, *args, **kwargs):
++    offered.extend(a.text() for a in menu.actions() if a.text())
++    return next(a for a in menu.actions() if a.text().startswith("Swap ID_1 in side2_cam only"))
++
++
++real_exec = QtWidgets.QMenu.exec_
++QtWidgets.QMenu.exec_ = _choose_view_swap
++win._ask_which_fish = lambda *args, **kwargs: 1
++try:
++    item.mousePressEvent(_CtrlRightClick())
++finally:
++    QtWidgets.QMenu.exec_ = real_exec
++rows = identify(win.cur_group.fish, three)
++check("menu offers both swaps",
++      any(t.startswith("Swap ID_1 in side2_cam only") for t in offered)
++      and any("across all views" in t for t in offered),
++      ascii(offered))  # menu text has an arrow a cp1252 console cannot print
++check("menu choice swapped side2 only",
++      [r["side2_cam"] for r in rows] == ["B", "A", "C"]
++      and [r["top_cam"] for r in rows] == ["A", "B", "C"], str(rows))
++
++print(f"\n{len(failures)} failure(s)" + (f": {failures}" if failures else ""))
++sys.exit(1 if failures else 0)
