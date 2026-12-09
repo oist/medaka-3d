@@ -1,2 +1,5 @@
 # Keep teaching fixtures byte-stable across platforms for SHA-256 validation.
 analyses/**/*.csv text eol=lf
+
+# Preserve the distributed annotator's mixed line endings and diff context.
+tools/annotator/2026-12-08-f-rematch.patch -text whitespace=-blank-at-eol,cr-at-eol

@@ -256,6 +256,45 @@ and is to be agreed once the time contact1 took is known. Until contact2 is labe
 the 15 trials of contact2 have no new labels, and the evaluation below reads them as
 trials without labels.
 
+## First return and the annotator fix (2026-12-08)
+
+The labeller started on 2026-12-07 and uploaded a full save of contact1 batch 1 to
+`contact1/edits/` on Drive (`contact1_batch01_edits_full.pkg.slp`, 612,291,833 bytes,
+SHA-256 `ca3151f214ebac4bf483e1c2e0329734026edb0df5e547cb895569b73313314b`), reporting
+that `F` deleted hand-placed instances on moments 6 and 7, that one view's IDs could not
+be corrected because Swap ID changes all three views, and that `F`'s pairing looked wrong
+at times. They estimate under 2 minutes a moment once `F` works.
+
+What the file holds: moments 1-5 and 7-9 (the package's numbering, as the window shows
+it) differ from the seed, each with three instances in every view; moments from 10 on
+are the seed. Moment 6 (`20251220_E_1_1_FCMC` frame 213480) is absent, all three views
+having been empty when the file was saved, so it reopens with the seed and has to be
+labelled again. The file has 149 of the 150 moments for that reason, which shifts its
+own numbering by one from moment 7 on. It reached this PC's Drive folder at 16:56 on
+12-08, after that day's 15:00 backup run, so at the time of writing it is not on the
+bucket; the next run (21:00, if the host's user is logged on) should copy it.
+
+All three problems were reproduced on that file and on the seed and were in the
+annotator, not in the labelling: `F` deleted 2 to 4 of 9 instances on moments 6 and 7
+(fish at the water surface, which the top camera cannot project), and on moment 8 its
+pairing of three fish in contact depended on the view edited last. The annotator was
+changed the same day (joint three-view pairing that cannot delete, Swap ID in one view,
+`Ctrl+Z`); record and measurements in
+[the decision record](../../docs/decisions/2026-12-08-annotator-f-rematch.md). With the
+change, `f_sweep.py` presses `F` on all 449 moments of contact1 batch 1, contact2 batch 1
+and the returned file without losing an instance. The labeller's eight finished moments
+are consistent across views at a median of 0.6 mm² per node (mean squared distance to
+the camera rays); two of them are close enough to another pairing that `F` asks for a
+look at the IDs.
+
+The saved file records each view's instances and not which fish they are, so the IDs the
+labeller was stuck on do not enter the training labels; they serve `F` and the error
+rings inside a session.
+
+`ANNOTATOR_README.md` (template here, both rendered copies on the bucket and on Drive)
+now describes the new `F`, the per-view swap and `Ctrl+Z`; the rendered copies also say
+which file to replace in an older install.
+
 ## Runs
 
 | Step | Run | Where |
@@ -344,9 +383,9 @@ Checks on the packages:
 
 ## Next step
 
-The supervisor sends the labeller the request for contact1 (the packages are in the
-shared Drive folder) and agrees on contact2 once the time per moment is known. When
-labels come back: copy them into the `edits/` folder of each set on the
+The labeller replaces `pyqt_multiview_annotator.py` in their install with the 2026-12-08
+version, relabels moment 6 and continues contact1 batch 1; contact2 is agreed once the
+time per moment is known. When labels come back: copy them into the `edits/` folder of each set on the
 bucket, count untouched seeds against the seed ledger, keep `undecidable` moments out
 of training, never train on `holdout_evaluation`; retrain together with the existing 543
 moments, re-run inference on the candidate scenes only, and select the next batch from
@@ -361,4 +400,5 @@ the scenes that remain broken.
 .venv\Scripts\python.exe analyses\20261127_sleap_contact_frame_selection\select_contact2.py
 .venv\Scripts\python.exe analyses\20261127_sleap_contact_frame_selection\build_packages.py --config config_contact2.toml --selection <run id>
 <annotator bundle>\.venv\Scripts\python.exe analyses\20261127_sleap_contact_frame_selection\gui_smoke.py <annotator bundle> <package> <scratch dir>
+<annotator bundle>\.venv\Scripts\python.exe analyses\20261127_sleap_contact_frame_selection\f_sweep.py <annotator bundle> <package> [<package> ...]
 ```
