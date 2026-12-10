@@ -126,3 +126,79 @@ Get-FileHash -Algorithm SHA256 -LiteralPath pyqt_multiview_annotator.py
 The patched GUI script has SHA-256 `5942a6924062b5408e2b8d4cd41bdbfd0e80deab7187a7f02b25fafbf8613b8e`.
 Applying the patch to the archived originals reproduced all five changed files
 byte for byte on 2026-12-09. The reconstructed GUI passed all 35 rematch checks.
+
+## Addendum 2026-12-10: the labeller's fixes, adopted
+
+On 2026-12-09 the labeller put a revised annotator, built on the 2026-12-08 version,
+in Drive `multiview_annotator_3node/proposed_fixes_2026-12-09/` with a `CHANGES.md`
+and three tests. It was reviewed line by line and adopted with the GUI script
+unchanged. Four changes:
+
+1. **The quick save filed frames under the wrong recording.** sleap-io 0.7 numbers a
+   saved frame's video from the embedded dataset it was read from, but writes the
+   video list in `labels.videos` order, which the quick save builds by first use.
+   Reproduced independently with the labeller's test on contact1: after editing
+   moments 1-11 (all of `20251220_E_1_1_FCMC` and one more), **450 of 450**
+   quick-saved frames carried another recording's key, and resume overlaid 0 frames
+   and appended 450. This happened on both the **2026-08-10** and the 2026-12-08
+   versions, so it predates the change above. The fixed version passes on the
+   pectoral, contact1 and contact2 seeds. A non-embedded save now references each
+   frame's source video; the full save is unchanged. `gui_smoke.py` did not catch
+   the fault: it visits every moment in order, after which the two numberings agree
+   again.
+2. Each view zooms and pans on its own instead of following one
+   calibration-projected focus, and a plain click no longer moves the views. This
+   removes the calibration-synced navigation the annotator was built around. The
+   labeller, who uses the tool daily, asked for it, and the synced focus could not be
+   solved near the surface.
+3. A press on or near a point drags the nearest point. Text labels above the points
+   used to turn such a press into a pan. Undo and redraw still go through the item's
+   callbacks.
+4. Display-only hiding: hold Space for all markers, or `1`-`9` for one fish. Hidden
+   fish are shown again on the next moment.
+
+Edits made on adoption: `CHANGES.md` added to the bundle (the README refers to it), a
+provenance entry in the bundle README, and the two new long-running tests write the
+window's 2-minute autosave to `%TEMP%` instead of `unused.pkg.slp` in the folder they
+run from.
+
+Checks on the adopted version, all passing:
+
+| Check | Passed |
+| --- | --- |
+| Data model | 26 |
+| Window | 27 |
+| Per-view zoom | 12 |
+| Point drag and hiding | 15 |
+| F re-pairing | 35 |
+| Quick-save safety | 11 |
+| Quick-save keys | 5 on each of three seeds |
+| `gui_smoke.py` | 13 |
+| `f_sweep.py` | 300 moments, no instance lost |
+
+**Could the fault have damaged labels already returned?** A returned file is a full
+save, but a full save made after resuming from a shifted quick save could carry frames
+under wrong keys. Every returned full save on the bucket was compared with its seed:
+keys, duplicates, and a sample of embedded images against the seed's image for the
+same key.
+
+| Returned file | Frames | Result |
+| --- | --- | --- |
+| `pectoral_edits_full` | 417 | clean |
+| Round 2 `batch2_edits_full` | 450 | clean |
+| Review-all `review_all_edits_full` | 4,146 | clean |
+| contact1 of 2026-12-09 | 450 | clean |
+
+No file had a key outside its seed or a duplicate, and every sampled image was
+identical. No damage found.
+
+| What | Where |
+| --- | --- |
+| Files before the adoption | `annotations/multiview_annotator_source/prefix-20261210-labeller-1209/` |
+| Bundle and Drive copy | verified against the new `SHA256SUMS` (30 files) |
+| Source patch (from the 2026-12-08 bundle) | [`tools/annotator/2026-12-10-labeller-fixes.patch`](../../tools/annotator/2026-12-10-labeller-fixes.patch) |
+
+Apply the patch after the 2026-12-08 one, with the same commands. The patched GUI
+script has SHA-256 `ee08dcd6cc11a61da984c8c48a359374d671039aa0a57378c042a0b3abeb2439`.
+Applying it to the archived 2026-12-08 files reproduced all eight changed or added
+files byte for byte on 2026-12-10.

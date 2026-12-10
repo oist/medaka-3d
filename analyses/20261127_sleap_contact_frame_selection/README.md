@@ -295,6 +295,20 @@ rings inside a session.
 now describes the new `F`, the per-view swap and `Ctrl+Z`; the rendered copies also say
 which file to replace in an older install.
 
+**Second return (2026-12-09).** Full save of moments 1-30 (moment 6 relabelled), notes
+file with the same 30 marked done and none undecidable; SHA-256
+`e5ab9203d924c0797423ebb4d1224ec00c65f5b7dbcc3cf990dae31717767b98`, on the bucket via
+the Drive backup (`drive_backup/medaka_3D_work/SLEAP_labelling_contact/contact1/edits/`,
+the 12-07 file kept under `_versions/20261209T210001`). 450 frames, every key one of the
+seed's, no duplicates, sampled embedded images identical to the seed's; every moment has
+three instances in each view, and the 270 node triplets fit the camera rays at a median
+of 0.38 mm² (max 6.4). Time: 10 moments (9-18) in 18 minutes, so about 4.5 hours for the
+batch; deciding whether a point is hidden is what takes longest. The labeller also sent
+annotator fixes, adopted on 2026-12-10 (record: the decision record above, addendum),
+among them a quick-save fault present since at least 2026-08-10 that filed frames under
+the wrong recording on resume. `gui_smoke.py` cannot see that fault because it visits
+every moment in order; the bundle's `tests/test_quicksave_keys.py` covers it.
+
 ## Runs
 
 | Step | Run | Where |
